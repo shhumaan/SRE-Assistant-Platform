@@ -1,0 +1,126 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.poetry/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.hypothesis/
+.pytest_cache/
+htmlcov/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Database
+*.db
+*.sqlite3
+*.sqlite
+
+# Environment variables (all .env* except the committed template)
+.env
+.env.*
+!.env.example
+
+# Docker
+.dockerignore
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+backend/alembic/versions/*.py
+!backend/alembic/versions/__init__.py
+CLAUDE.md
+
+# Celery Beat's persistent scheduler state (local shelve file, rewritten on
+# every Beat restart) -- runtime state, not source.
+backend/celerybeat-schedule
+
+# Docs and markdown — only README.md files are tracked
+docs/
+*.md
+!README.md
+
+# Eval run outputs (the dataset corpus is committed; per-run reports are not)
+backend/tests/evals/dataset/report.json
+backend/tests/evals/dataset/security_report.json
+
+# Integration lab run outputs (per-run benchmark/A-B results, not source)
+labs/integration/results/
+labs/kubernetes/results/
+
+# Secrets
+*.pem
+*.key
+credentials.json
+
+# Monitoring data
+monitoring/prometheus/data/
+monitoring/grafana/data/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+/*.claude
+
+# Claude Code
+.claude/
