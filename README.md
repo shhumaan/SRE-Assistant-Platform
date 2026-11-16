@@ -1,104 +1,107 @@
-# AutoSRE — Autonomous Incident Response & Reliability Agent
+# AutoSRE
 
-> AI-powered incident management platform that detects anomalies, generates root-cause hypotheses via semantic RAG, recommends remediation actions, and learns from every resolution — all with a human-in-the-loop approval gate.
+> Signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration.
 
-[![CI](https://github.com/shhumaan/SRE-Assistant-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shhumaan/SRE-Assistant-Platform/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/shhumaan/SRE-Assistant-Platform/graph/badge.svg)](https://codecov.io/gh/shhumaan/SRE-Assistant-Platform)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+pgvector-336791?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Celery](https://img.shields.io/badge/Celery-5.3+-37814A)
-![Groq](https://img.shields.io/badge/LLM-Groq%20Free%20Tier-F55036)
+
+AutoSRE watches your services, notices when a metric goes wrong, works out the most likely cause, and proposes a fix. It does not apply the fix. A person approves or rejects every action, and what happened afterwards is fed back in so the next diagnosis starts from more than a blank page.
+
+I maintain it as a working reference for one question: how much of an on-call shift can a machine do safely, and where does it have to stop and ask?
 
 ---
 
-## Demo boundary and evidence
+## What is real and what is simulated
 
-The default Docker Compose experience uses **synthetic demo metrics**. It is a
-portfolio simulator, not equivalent to observing a production cluster. The
-separate [Kubernetes incident lab](labs/kubernetes/README.md) runs API, order,
-payment, Redis, PostgreSQL, Prometheus, and kube-state-metrics locally so AutoSRE
-can observe real CrashLoopBackOff, database latency, and Redis-outage signals.
+Be clear about this before you judge anything it prints.
 
-The following reproducible checks are intentionally separate from product
-claims (run them from `backend/`):
+- `docker compose up` runs on **synthetic metrics**. The backend serves made-up gauges at `/demo/metrics` and spikes them on a timer. It is a simulator.
+- The [Kubernetes lab](labs/kubernetes/README.md) is the real thing in miniature: API, order and payment services with Redis, PostgreSQL, Prometheus and kube-state-metrics on a local cluster, where AutoSRE observes actual CrashLoopBackOff, database latency and Redis outages.
+- Actions run in `dry_run` mode unless you turn that off.
 
-- `python -m tests.evals.benchmark` evaluates the 240-case synthetic incident corpus.
-- `python -m tests.evals.learning_experiment` compares cold and feedback-warmed diagnosis ranks on a held-out split.
-- `python -m tests.evals.security_benchmark` runs 100 curated malicious prompt, secret, and unsafe-action cases.
+Three checks back the numbers quoted in this README. Run them from `backend/`:
 
-## The Problem
-
-Production incidents are expensive. The median time-to-detect is 60 minutes; median time-to-resolve is 4 hours. The bottleneck is rarely hardware — it's the cognitive load on the SRE: parse dashboards, correlate signals, form a hypothesis, find the right runbook, decide whether to act.
-
-Three deeper problems make this worse:
-
-1. **Third-party opacity.** When AWS RDS or Stripe degrades, Prometheus shows green on everything you own. The incident is real but your observability is blind to its actual cause.
-
-2. **Fake blast radius.** Ten microservices appear independent on an architecture diagram, but if all ten share one PostgreSQL cluster, one identity provider, and one NAT gateway, the real blast radius is 1. Current tooling counts decorative doors, not burning rooms.
-
-3. **Knowledge decay.** The engineer who solved last quarter's memory leak left the company. The postmortem lives in a Confluence page nobody reads. When the same pattern recurs, the team starts from zero.
-
-**AutoSRE** addresses all three: semantic incident retrieval surfaces past knowledge automatically, shared-dependency correlation is an explicit extension point, and the feedback loop re-embeds resolved incidents with their actual root cause so future retrievals get richer context.
+- `python -m tests.evals.benchmark` scores detection on a 240-case synthetic incident corpus.
+- `python -m tests.evals.learning_experiment` compares diagnosis rank with and without feedback on a held-out split.
+- `python -m tests.evals.security_benchmark` runs 100 hostile cases: prompt injection, leaked secrets and unsafe actions.
 
 ---
 
-## Architecture — 12-Stage Pipeline
+## Why I built it this way
+
+Most of an incident is not fixing. It is reading dashboards, lining up signals, guessing at a cause, finding the runbook, and deciding whether you trust yourself enough to act. That is the part I wanted to take off the on-call engineer.
+
+Three things make that part harder than it should be, and each one shaped the design:
+
+1. **Your dashboards are green and you are still down.** When a managed database or a payment provider degrades, nothing you own reports a fault. You see the symptom and not the cause. AutoSRE detects the symptom and says so; it does not pretend to see inside someone else's system.
+
+2. **The service count lies about blast radius.** Ten services that share one database are one failure, not ten. AutoSRE weights blast radius by how critical each downstream service is and puts the dependency graph in front of the model on every diagnosis. It does not yet model shared physical infrastructure, and the Known Limitations section says exactly where that stops.
+
+3. **Teams forget.** The person who fixed this last time has moved on and the postmortem is in a wiki nobody opens. AutoSRE stores every incident as a vector, retrieves the closest past ones for each new diagnosis, and re-embeds an incident with its confirmed root cause once it is resolved.
+
+---
+
+## Architecture
+
+The pipeline is a straight line with one shortcut and one hard stop.
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          AutoSRE Pipeline                                      │
-│                                                                               │
-│  [1] Prometheus ──► [2] AnomalyMonitor ──► [3] Severity + Blast Radius      │
-│                              │                                                │
-│                              ▼                                                │
-│                     [4] IncidentSummarizer (structured text, no LLM)         │
-│                              │                                                │
-│                              ▼                                                │
-│                    [5] PostgreSQL Knowledge Base                              │
-│                              │                                                │
-│                              ▼                                                │
-│              [6] EmbeddingService (all-MiniLM-L6-v2, 384-dim)               │
-│                              │                                                │
-│                              ▼                                                │
-│          [7] pgvector HNSW semantic search (cosine distance)                 │
-│                              │                                                │
-│                     ┌────────┴────────┐                                       │
-│                     │                 │                                       │
-│           composite ≥ 0.75      composite < 0.75                             │
-│             [12] SKIP LLM ◄──────[8] RAG Reasoning (LLM)                   │
-│          reuse past resolution         │                                       │
-│                                        ▼                                      │
-│                          [9] Hypothesis Ranking                               │
-│                                        │                                      │
-│                                        ▼                                      │
-│                     [10] SRE Notification (email / Slack)                    │
-│                                        │                                      │
-│                              human approval required                          │
-│                                        │                                      │
-│                                        ▼                                      │
-│                         [11] Feedback Loop: re-embed with                    │
-│                              actual root cause + resolution                   │
-└─────────────────────────────────────────────────────────────────────────────┘
+  DETECT                 Celery Beat polls Prometheus  ─┐
+                         Alertmanager pushes a webhook ─┴─▶ z-score + EWMA drift + MAD vote
+                                                             │ quorum reached
+                                                             ▼
+  SIZE                   severity + criticality-weighted blast radius
+                                                             │
+                                                             ▼
+  REMEMBER               summary text (no LLM) ─▶ secrets redacted ─▶ MiniLM embedding
+                         ─▶ stored in PostgreSQL / pgvector
+                                                             │
+                                                             ▼
+  RECALL                 HNSW search, 10 candidates ─▶ re-rank by composite score
+                                                             │
+                              ┌──────────────────────────────┴───────────────┐
+                    top score ≥ 0.75                                 top score < 0.75
+                              │                                              │
+  SHORTCUT        reuse the past resolution,                 DIAGNOSE: RAG prompt with service
+                  no LLM call                                topology + top 3 past incidents ─▶ LLM
+                              │                                              │
+                              └──────────────────────────────┬───────────────┘
+                                                             ▼
+  GUARD                  policy engine vetoes dangerous actions
+                                                             │
+                                                             ▼
+  ASK                    email / Slack to the on-call engineer
+                         ══════ HARD STOP: a person approves or rejects ══════
+                                                             │
+                                                             ▼
+  ACT                    executor runs the action (dry-run by default)
+                         ─▶ verification task re-checks the metric
+                                                             │
+                                                             ▼
+  LEARN                  outcome recorded, pattern library updated,
+                         incident re-embedded with the confirmed root cause
 ```
 
-### Stage-by-Stage Status
+### The stages and where they live
 
-| # | Stage | Implementation | Status |
-|---|-------|---------------|--------|
-| 1 | **Prometheus Monitoring** | `anomaly_monitor.py` polls `/api/v1/query_range` | ✅ |
-| 2 | **Anomaly Detection** | Z-score + EWMA-drift + MAD ensemble; configurable quorum | ✅ |
-| 3 | **Severity + Blast Radius** | `blast_radius.py`, sigma-weighted scoring | ✅ |
-| 4 | **Incident Summarization** | `IncidentSummarizer` — structured text from metrics_snapshot (no LLM) | ✅ |
-| 5 | **Knowledge Base** | PostgreSQL: incidents, hypotheses, actions, postmortems, patterns | ✅ |
-| 6 | **Embedding Generation** | `EmbeddingService` — `all-MiniLM-L6-v2`, thread-pool CPU inference | ✅ |
-| 7 | **Semantic Retrieval** | pgvector HNSW, fetch top-10, re-rank by composite score, pass top-3 to LLM | ✅ |
-| 8 | **RAG Reasoning** | Groq LLaMA-3.3-70b — prompt auto-includes service topology + postmortems | ✅ |
-| 9 | **Hypothesis Ranking** | `confidence × pattern_adjustment`; topology-aware confidence boost | ✅ |
-| 10 | **SRE Notification** | SMTP email + Slack Incoming Webhook (Block Kit); HMAC token 4hr expiry | ✅ |
-| 11 | **Feedback Loop** | Re-embed resolved incidents with `actual_root_cause` + lessons (top of text) | ✅ |
-| 12 | **Cost Optimization** | Multi-signal composite ≥ 0.75 → skip LLM, reuse past resolution | ✅ |
+| Stage | What it does | Code |
+|---|---|---|
+| **Detect** | Polls Prometheus `/api/v1/query_range` per service. Alertmanager can also push straight to `POST /api/v1/webhooks/alertmanager`. Both paths share one dedup window. | `services/anomaly_monitor.py`, `api/v1/webhooks.py` |
+| **Vote** | Z-score, EWMA drift and MAD each score the series. A configurable quorum must agree. | `core/perception/anomaly_detector.py` |
+| **Size** | Sigma-weighted severity and a blast radius weighted by downstream criticality. | `core/decision/blast_radius.py` |
+| **Remember** | Builds structured text from the metrics snapshot without an LLM, strips credentials, embeds with `all-MiniLM-L6-v2` (384 dimensions, CPU only). | `services/incident_summarizer.py`, `secret_redactor.py`, `embedding_service.py` |
+| **Recall** | pgvector HNSW by cosine distance. Fetches 10, re-ranks by `0.5 × vector + 0.3 × service match + 0.2 × metric overlap`, keeps 3. | `worker/tasks/analysis.py` |
+| **Shortcut** | A composite score of 0.75 or more reuses the past resolution and skips the LLM. | `worker/tasks/analysis.py` |
+| **Diagnose** | Sends the RAG prompt with service topology and past incidents. Hypotheses are ranked by `confidence × pattern adjustment` with topology boosts. | `core/reasoning/hypothesis_generator.py`, `services/llm_client.py` |
+| **Guard** | Blocks node drains outright, and restarts, rollbacks and scale-downs on stateful services. | `core/decision/action_selector.py` |
+| **Ask** | SMTP email and Slack Block Kit. The acknowledgement link carries an HMAC-signed token that expires after 4 hours. | `services/notification_service.py`, `token_service.py` |
+| **Act** | Runs only an approved action, then queues a verification task that re-checks the metric and rolls back a live action that made things worse. | `api/v1/actions.py`, `core/execution/`, `worker/tasks/verification.py` |
+| **Learn** | Records the outcome, updates pattern confidence, and re-embeds the incident with its actual root cause. | `services/learning_engine.py`, `worker/tasks/embedding.py` |
+
+Every approval, rejection, execution, rollback and policy veto is written to an append-only audit table.
 
 ---
 
@@ -107,7 +110,7 @@ Three deeper problems make this worse:
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
 | **API** | FastAPI (Python 3.11), fully async | REST endpoints, request validation |
-| **Frontend** | Next.js 14, TypeScript, Tailwind CSS | Dashboard, approval UI |
+| **Frontend** | Next.js 15, React 19, TypeScript, Tailwind CSS | Dashboard, approval UI |
 | **Database** | PostgreSQL 16 + pgvector | Relational store + 384-dim vector similarity |
 | **Embeddings** | sentence-transformers `all-MiniLM-L6-v2` | 384-dim, CPU-only, MIT license |
 | **LLM (reasoning)** | Groq LLaMA-3.3-70b-versatile | Hypothesis generation, RAG synthesis |
@@ -153,6 +156,8 @@ prometheus ─┘                  celery-analysis├──▶ grafana
                                celery-beat ───┘
 ```
 
+> **Check first:** `.gitignore` excludes `backend/alembic/versions/*.py`, and this repository contains no migration files. The list below describes the intended first start. Without the migrations, the database schema is not created.
+
 On first startup AutoSRE automatically:
 - Runs all 10 Alembic migrations (including pgvector extension + HNSW index)
 - Seeds 4 test engineers with on-call schedules
@@ -195,9 +200,9 @@ On first startup AutoSRE automatically:
       └─ 0.5 × vector_similarity + 0.3 × service_match + 0.2 × metric_overlap
       └─ service_match: 1.0 (same), 0.5 (upstream/downstream), 0.0 (unrelated)
    └─ Re-rank by composite; take top-3 for LLM context
-   └─ [Stage 12] If top composite ≥ AUTOSRE_SIMILARITY_SKIP_THRESHOLD (default 0.75):
+   └─ Shortcut: if top composite ≥ AUTOSRE_SIMILARITY_SKIP_THRESHOLD (default 0.75):
       └─ Copy past resolution, set PENDING_APPROVAL, skip LLM
-   └─ [Stage 8] Else: RAG prompt → service topology + top-3 postmortems → LLM
+   └─ Else, diagnose: RAG prompt → service topology + top-3 postmortems → LLM
    └─ LLM returns structured JSON: hypotheses + recommended actions
    └─ Hypothesis confidence boosted by topology signals (DB upstream → +0.08, etc.)
    └─ Status: ANALYZING → PENDING_APPROVAL
@@ -221,7 +226,7 @@ On first startup AutoSRE automatically:
    └─ PARTIAL_SUCCESS / UNSTABLE / NO_CHANGE + live → incident ESCALATED
    └─ Dry-run mode → audit log entry only (no real infrastructure was changed)
 
-8. Feedback loop (Stage 11)
+8. Feedback loop
    └─ Postmortem fetched for actual_root_cause + lessons_learned
    └─ embed_incident_task.delay(incident_id, extra_context={root_cause, resolution})
    └─ Richer embedding stored — future searches retrieve better context
@@ -298,7 +303,7 @@ Multiple Celery worker replicas can process outcomes concurrently. Without pessi
 ### Why `/analyze` returns 202 instead of the result?
 LLM calls take 3–8s. Blocking an HTTP connection for 8 seconds prevents horizontal scaling and increases P99 latency. The endpoint returns `202 Accepted` in <50ms and enqueues a Celery task. The frontend polls `GET /incidents/{id}` until status transitions from `ANALYZING` → `PENDING_APPROVAL`.
 
-### Multi-signal composite similarity (Stage 7 + 12)
+### Multi-signal composite similarity
 Raw cosine distance alone is a poor similarity proxy — two incidents in different services can share near-identical symptoms but have completely different root causes. AutoSRE uses a weighted composite:
 
 ```
@@ -533,6 +538,8 @@ Full interactive docs: http://localhost:8000/docs
 
 ## Project Structure
 
+`backend/alembic/versions/` and `backend/docs/` are listed in `.gitignore`, so the migration files and ADRs shown below are not in this repository. See the note under Quick Start before you run the stack.
+
 ```
 AutoSRE/
 ├── backend/
@@ -550,20 +557,20 @@ AutoSRE/
 │   │   │   ├── audit_log.py           # AgentAuditLog — immutable agent decision trail
 │   │   │   └── ...
 │   │   ├── services/
-│   │   │   ├── anomaly_monitor.py     # Stage 1–3: Prometheus polling + detection
-│   │   │   ├── incident_summarizer.py # Stage 4: structured text for embedding
-│   │   │   ├── embedding_service.py   # Stage 6: sentence-transformers wrapper
+│   │   │   ├── anomaly_monitor.py     # Detect: Prometheus polling + detection
+│   │   │   ├── incident_summarizer.py # Remember: structured text for embedding
+│   │   │   ├── embedding_service.py   # Remember: sentence-transformers wrapper
 │   │   │   ├── prompt_guard.py        # Semantic injection pattern scanner (OWASP LLM01)
 │   │   │   ├── secret_redactor.py     # Credential redaction before embedding (OWASP LLM06)
 │   │   │   ├── audit_service.py       # write_audit_log() — append-only decision recorder
 │   │   │   ├── llm_client.py          # Groq/OpenAI/Anthropic abstraction + Prometheus metrics
-│   │   │   ├── notification_service.py # Stage 10: email + Slack webhook
-│   │   │   └── learning_engine.py     # Stage 11: feedback + pattern library + seed patterns
+│   │   │   ├── notification_service.py # Ask: email + Slack webhook
+│   │   │   └── learning_engine.py     # Learn: feedback + pattern library + seed patterns
 │   │   ├── worker/
 │   │   │   ├── celery_app.py          # Celery config + Beat schedule
 │   │   │   └── tasks/
-│   │   │       ├── analysis.py        # Stages 7-9: hybrid retrieval + composite score + LLM
-│   │   │       ├── embedding.py       # Stage 6: async embed Celery task
+│   │   │       ├── analysis.py        # Recall and diagnose: hybrid retrieval + composite score + LLM
+│   │   │       ├── embedding.py       # Remember: async embed Celery task
 │   │   │       ├── monitoring.py      # anomaly check + AI generator + escalation check
 │   │   │       └── verification.py    # Post-action metric re-check + auto-rollback
 │   │   └── config.py                  # Pydantic settings (AUTOSRE_ prefix)
@@ -584,7 +591,6 @@ AutoSRE/
 ├── monitoring/prometheus/prometheus.yml
 ├── grafana/provisioning/
 ├── docker-compose.yml
-├── SETUP.md
 └── README.md
 ```
 
@@ -714,7 +720,7 @@ Each entry stores `event_type`, `actor` (human email or `"agent"`), `outcome`, `
 - [x] **Security controls** — prompt injection guard (OWASP LLM01), credential redaction before embedding (OWASP LLM06), trust-score-weighted RAG retrieval
 - [x] **Accurate escalation clock** — `pending_approval_at` column (migration 010) replaces `updated_at` as SLA timer; unrelated field updates no longer defer escalation
 - [x] **Resilient analysis dispatch** — `/analyze` returns 503 + reverts status to DETECTED if Celery queue is unavailable, preventing incidents stranded in ANALYZING
-- [ ] **Alertmanager webhook receiver** — replace 15s Beat polling with Prometheus Alertmanager push; reduces detection latency from ~30s to <15s (evaluation_interval already 15s)
+- [x] **Alertmanager webhook receiver** — `POST /api/v1/webhooks/alertmanager` accepts Alertmanager pushes alongside the Beat polling path; both share one dedup window
 - [ ] **AWS Health API integration** — surface third-party incidents alongside Prometheus anomalies
 - [ ] **Multi-agent architecture** — specialized agents per stage using Anthropic Agent SDK
 - [ ] **MCP tools** — expose AutoSRE's incident API as MCP tools for Claude integration
