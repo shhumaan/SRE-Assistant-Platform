@@ -2,7 +2,7 @@
 name = "autosre-backend"
 version = "0.1.0"
 description = "AutoSRE backend - signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration"
-authors = ["Your Name <your.email@example.com>"]
+authors = ["Anshuman"]
 readme = "README.md"
 packages = [{include = "app"}]
 
