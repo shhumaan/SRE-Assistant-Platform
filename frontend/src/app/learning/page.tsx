@@ -75,10 +75,10 @@ export default function LearningPage() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <BrainCircuit className="h-7 w-7 text-primary" />
-            <h1 className="text-3xl font-extrabold tracking-tight">AI Learning</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight">Feedback Loop</h1>
           </div>
           <p className="text-muted-foreground text-sm">
-            AutoSRE improves hypothesis confidence over time by learning from operator feedback and incident outcomes.
+            Each approval, rejection and outcome adjusts how much AutoSRE trusts a diagnosis the next time.
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export default function LearningPage() {
           <CardHeader>
             <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <Zap className="h-4 w-4 text-primary" />
-              How AutoSRE Learns
+              How the loop works
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -207,7 +207,7 @@ export default function PostIncidentReviewForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="bg-blue-50 p-4 rounded-lg">
+      <div className="bg-teal-50 p-4 rounded-lg">
         <h2 className="text-xl font-bold mb-2">
           {isEditing ? "Edit Post-Incident Review" : "Post-Incident Review"}
         </h2>

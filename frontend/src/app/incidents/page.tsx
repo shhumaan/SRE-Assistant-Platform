@@ -35,7 +35,7 @@ export default function IncidentsPage() {
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight">Incidents</h1>
             <p className="text-muted-foreground mt-1">
-              Monitoring {data?.total || 0} total events across your infrastructure.
+              {data?.total || 0} incidents on record across your services.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ export default function IncidentsPage() {
                         "w-full md:w-2 h-2 md:h-auto self-stretch",
                         incident.severity === 'critical' ? 'bg-red-500' : 
                         incident.severity === 'high' ? 'bg-orange-500' : 
-                        incident.severity === 'medium' ? 'bg-yellow-500' : 'bg-blue-500'
+                        incident.severity === 'medium' ? 'bg-yellow-500' : 'bg-teal-500'
                       )} />
                       
                       <div className="flex-1 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">

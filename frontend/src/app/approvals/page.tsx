@@ -74,9 +74,9 @@ export default function ApprovalsPage() {
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Safety Approvals</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight">Awaiting Sign-off</h1>
             <p className="text-muted-foreground mt-1">
-              Review and authorize autonomous remediation actions.
+              Nothing runs until you approve it. Review each proposed fix here.
             </p>
           </div>
           <Button

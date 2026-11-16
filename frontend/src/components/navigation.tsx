@@ -7,6 +7,7 @@
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Logo } from '@/components/logo';
 import { Home, Bell, Users, Activity, BarChart3, UserCheck, ShieldCheck, BrainCircuit } from 'lucide-react';
 
 const navItems = [
@@ -28,11 +29,8 @@ export function Navigation() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="bg-blue-600 rounded-lg p-2">
-                <Activity className="h-6 w-6 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">AutoSRE</span>
+            <Link href="/" className="flex items-center gap-2" aria-label="AutoSRE home">
+              <Logo />
             </Link>
 
             <div className="flex items-center gap-1">
@@ -48,7 +46,7 @@ export function Navigation() {
                     aria-current={isActive ? 'page' : undefined}
                     className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-blue-50 text-blue-700'
+                        ? 'bg-teal-50 text-teal-700'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >

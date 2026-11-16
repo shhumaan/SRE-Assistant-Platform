@@ -175,7 +175,7 @@ export default function AdminPanelPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Clock className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+          <Clock className="h-12 w-12 animate-spin mx-auto mb-4 text-teal-600" />
           <p className="text-lg font-medium">Validating token...</p>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function AdminPanelPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Activity className="h-12 w-12 animate-pulse mx-auto mb-4 text-blue-600" />
+          <Activity className="h-12 w-12 animate-pulse mx-auto mb-4 text-teal-600" />
           <p className="text-lg font-medium">Loading incident data...</p>
         </div>
       </div>
@@ -228,15 +228,15 @@ export default function AdminPanelPage() {
     critical: 'bg-red-600',
     high: 'bg-orange-600',
     medium: 'bg-yellow-600',
-    low: 'bg-blue-600',
+    low: 'bg-teal-600',
   };
 
   const statusColors: Record<string, string> = {
     detected: 'bg-red-100 text-red-800',
     analyzing: 'bg-yellow-100 text-yellow-800',
     pending_approval: 'bg-orange-100 text-orange-800',
-    approved: 'bg-blue-100 text-blue-800',
-    executing: 'bg-blue-100 text-blue-800',
+    approved: 'bg-teal-100 text-teal-800',
+    executing: 'bg-teal-100 text-teal-800',
     resolved: 'bg-green-100 text-green-800',
     failed: 'bg-gray-100 text-gray-800',
     escalated: 'bg-red-100 text-red-800',
@@ -309,7 +309,7 @@ export default function AdminPanelPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Activity className="h-6 w-6 text-blue-600" />
+              <Activity className="h-6 w-6 text-teal-600" />
               Recommended Actions
             </CardTitle>
             <CardDescription>Review and approve automated remediation actions</CardDescription>
@@ -337,7 +337,7 @@ export default function AdminPanelPage() {
                           <Badge className="bg-green-100 text-green-800">Approved</Badge>
                         )}
                         {action.status === 'succeeded' && (
-                          <Badge className="bg-blue-100 text-blue-800">Executed</Badge>
+                          <Badge className="bg-teal-100 text-teal-800">Executed</Badge>
                         )}
                       </div>
                     </div>
@@ -384,7 +384,7 @@ export default function AdminPanelPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-6 w-6 text-purple-600" />
+              <MessageSquare className="h-6 w-6 text-indigo-600" />
               Quick Actions
             </CardTitle>
           </CardHeader>

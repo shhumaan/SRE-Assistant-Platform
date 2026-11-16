@@ -361,7 +361,7 @@ export default function IncidentDetailPage({ params }: { params: Promise<{ id: s
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-purple-500 fill-purple-500/10" />
+                <FileText className="h-5 w-5 text-indigo-500 fill-indigo-500/10" />
                 <h2 className="text-xl font-bold tracking-tight">Post-Incident Review</h2>
               </div>
               {postmortem && !isEditingPIR && (

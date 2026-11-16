@@ -116,7 +116,7 @@ export function QuickIncidentModal({ isOpen, onClose }: QuickIncidentModalProps)
                             ? "bg-orange-500 text-white"
                             : sev === "medium"
                               ? "bg-yellow-500 text-white"
-                              : "bg-blue-500 text-white"
+                              : "bg-teal-500 text-white"
                         : "bg-muted hover:bg-muted/80"
                         }`}
                       disabled={createMutation.isPending}

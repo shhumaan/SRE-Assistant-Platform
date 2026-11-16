@@ -51,7 +51,7 @@ export default function HomePage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Activity className="h-12 w-12 animate-pulse mx-auto mb-4 text-blue-600" />
+          <Activity className="h-12 w-12 animate-pulse mx-auto mb-4 text-teal-600" />
           <p className="text-lg font-medium">Loading dashboard...</p>
         </div>
       </div>
@@ -66,7 +66,7 @@ export default function HomePage() {
             <AlertCircle className="h-12 w-12 text-red-600 mx-auto mb-2" />
             <CardTitle className="text-center">Connection Error</CardTitle>
             <CardDescription className="text-center">
-              Unable to connect to AutoSRE backend. Please ensure the backend is running.
+              AutoSRE cannot reach its backend. Check that the backend is running.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">
@@ -99,10 +99,10 @@ export default function HomePage() {
         {/* Hero Section */}
         <div className="mb-12">
           <h1 className="text-4xl font-extrabold text-gray-900 mb-4">
-            Autonomous Incident Response
+            Incident control room
           </h1>
           <p className="text-xl text-gray-600">
-            AI-powered incident management with intelligent engineer notification
+            AutoSRE detects, diagnoses and proposes a fix. You decide what runs.
           </p>
         </div>
 
@@ -114,12 +114,12 @@ export default function HomePage() {
                 <CardTitle className="text-sm font-medium text-gray-600">
                   Active Incidents
                 </CardTitle>
-                <Activity className="h-5 w-5 text-blue-600" />
+                <Activity className="h-5 w-5 text-teal-600" />
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-gray-900">{openIncidents}</div>
-              <p className="text-xs text-gray-500 mt-1">Currently being handled</p>
+              <p className="text-xs text-gray-500 mt-1">Open right now</p>
             </CardContent>
           </Card>
 
@@ -142,7 +142,7 @@ export default function HomePage() {
                 <CardTitle className="text-sm font-medium text-gray-600">
                   Notifications
                 </CardTitle>
-                <Bell className="h-5 w-5 text-purple-600" />
+                <Bell className="h-5 w-5 text-indigo-600" />
               </div>
             </CardHeader>
             <CardContent>
@@ -178,19 +178,19 @@ export default function HomePage() {
         {/* Quick Links */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
           <Link href="/incidents" className="group">
-            <Card className="h-full hover:shadow-lg transition-all hover:border-blue-300">
+            <Card className="h-full hover:shadow-lg transition-all hover:border-teal-300">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="bg-blue-100 rounded-lg p-3">
-                      <Activity className="h-6 w-6 text-blue-600" />
+                    <div className="bg-teal-100 rounded-lg p-3">
+                      <Activity className="h-6 w-6 text-teal-600" />
                     </div>
                     <div>
                       <CardTitle>Incident Management</CardTitle>
                       <CardDescription>View and manage active incidents</CardDescription>
                     </div>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                  <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-teal-600 transition-colors" />
                 </div>
               </CardHeader>
               <CardContent>
@@ -242,26 +242,26 @@ export default function HomePage() {
           </Link>
 
           <Link href="/notifications" className="group">
-            <Card className="h-full hover:shadow-lg transition-all hover:border-purple-300">
+            <Card className="h-full hover:shadow-lg transition-all hover:border-indigo-300">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="bg-purple-100 rounded-lg p-3">
-                      <Bell className="h-6 w-6 text-purple-600" />
+                    <div className="bg-indigo-100 rounded-lg p-3">
+                      <Bell className="h-6 w-6 text-indigo-600" />
                     </div>
                     <div>
                       <CardTitle>Notifications</CardTitle>
                       <CardDescription>Track engineer notifications</CardDescription>
                     </div>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-purple-600 transition-colors" />
+                  <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-indigo-600 transition-colors" />
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Acknowledged:</span>
-                    <Badge className="bg-purple-100 text-purple-800">
+                    <Badge className="bg-indigo-100 text-indigo-800">
                       {stats.total_acknowledged || 0}
                     </Badge>
                   </div>
@@ -351,15 +351,15 @@ export default function HomePage() {
                     critical: 'bg-red-600',
                     high: 'bg-orange-600',
                     medium: 'bg-yellow-600',
-                    low: 'bg-blue-600',
+                    low: 'bg-teal-600',
                   };
 
                   const statusColors = {
                     detected: 'bg-red-100 text-red-800',
                     analyzing: 'bg-yellow-100 text-yellow-800',
                     pending_approval: 'bg-orange-100 text-orange-800',
-                    approved: 'bg-blue-100 text-blue-800',
-                    executing: 'bg-purple-100 text-purple-800',
+                    approved: 'bg-teal-100 text-teal-800',
+                    executing: 'bg-indigo-100 text-indigo-800',
                     resolved: 'bg-green-100 text-green-800',
                     failed: 'bg-red-200 text-red-900',
                     escalated: 'bg-gray-100 text-gray-800',

@@ -8,8 +8,13 @@ import { ErrorBoundary } from "@/components/error-boundary";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AutoSRE - Autonomous Incident Response",
-  description: "Intelligent incident management platform powered by AI",
+  title: {
+    default: "AutoSRE",
+    template: "%s · AutoSRE",
+  },
+  description:
+    "Signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration.",
+  applicationName: "AutoSRE",
 };
 
 export default function RootLayout({

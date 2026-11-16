@@ -115,7 +115,7 @@ function AddEngineerModal({ onClose }: { onClose: () => void }) {
             <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
             <input
               required
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Alice Chen"
@@ -127,7 +127,7 @@ function AddEngineerModal({ onClose }: { onClose: () => void }) {
             <input
               required
               type="email"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="alice@example.com"
@@ -137,7 +137,7 @@ function AddEngineerModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
             <input
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               value={form.department}
               onChange={(e) => setForm({ ...form, department: e.target.value })}
               placeholder="Platform Engineering"
@@ -149,7 +149,7 @@ function AddEngineerModal({ onClose }: { onClose: () => void }) {
               Expertise <span className="text-gray-400 font-normal">(comma-separated)</span>
             </label>
             <input
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               value={form.expertiseRaw}
               onChange={(e) => setForm({ ...form, expertiseRaw: e.target.value })}
               placeholder="kubernetes, aws, terraform"
@@ -159,7 +159,7 @@ function AddEngineerModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Slack Handle</label>
             <input
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               value={form.slack_handle}
               onChange={(e) => setForm({ ...form, slack_handle: e.target.value })}
               placeholder="@alice-chen"
@@ -174,7 +174,7 @@ function AddEngineerModal({ onClose }: { onClose: () => void }) {
               type="number"
               min={1}
               max={10}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               value={form.max_concurrent_reviews}
               onChange={(e) =>
                 setForm({ ...form, max_concurrent_reviews: Number(e.target.value) })
@@ -254,7 +254,7 @@ function EngineerCard({ engineer }: { engineer: Engineer }) {
           {engineer.expertise.map((tag) => (
             <span
               key={tag}
-              className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 font-medium"
+              className="px-2 py-0.5 rounded-full text-xs bg-teal-50 text-teal-700 font-medium"
             >
               {tag}
             </span>
@@ -309,7 +309,7 @@ export default function EngineersPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+        <Loader2 className="h-10 w-10 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -337,7 +337,7 @@ export default function EngineersPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Engineers</h1>
-            <p className="text-gray-500 mt-1">Team capacity and on-call readiness</p>
+            <p className="text-gray-500 mt-1">Who can take a review, and how much room they have</p>
           </div>
           <Button onClick={() => setShowModal(true)}>
             <Plus className="h-4 w-4 mr-2" />

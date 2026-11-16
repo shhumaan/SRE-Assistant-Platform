@@ -50,7 +50,7 @@ export default function OnCallDashboard() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Clock className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+          <Clock className="h-12 w-12 animate-spin mx-auto mb-4 text-teal-600" />
           <p className="text-lg font-medium">Loading on-call data...</p>
         </div>
       </div>
@@ -102,7 +102,7 @@ export default function OnCallDashboard() {
           <div>
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
               <Users className="h-8 w-8" />
-              On-Call Dashboard
+              On-Call Roster
             </h1>
             <p className="text-gray-600 mt-1">Current on-call engineers across all services</p>
           </div>

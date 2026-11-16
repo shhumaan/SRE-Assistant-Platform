@@ -83,16 +83,16 @@ export default function NotificationsDashboard() {
 
   const statusColors = {
     pending: 'bg-gray-100 text-gray-800',
-    sent: 'bg-blue-100 text-blue-800',
+    sent: 'bg-teal-100 text-teal-800',
     delivered: 'bg-green-100 text-green-800',
     failed: 'bg-red-100 text-red-800',
-    acknowledged: 'bg-purple-100 text-purple-800',
+    acknowledged: 'bg-indigo-100 text-indigo-800',
   };
 
   const priorityColors = {
     critical: 'bg-red-600 text-white',
     high: 'bg-orange-600 text-white',
-    normal: 'bg-blue-600 text-white',
+    normal: 'bg-teal-600 text-white',
     low: 'bg-gray-600 text-white',
   };
 
@@ -120,7 +120,7 @@ export default function NotificationsDashboard() {
           <div>
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
               <Bell className="h-8 w-8" />
-              Notifications Dashboard
+              Notification Log
             </h1>
             <p className="text-gray-600 mt-1">Track incident notifications and SLA metrics</p>
           </div>
@@ -204,7 +204,7 @@ export default function NotificationsDashboard() {
           <CardContent>
             {notificationsLoading ? (
               <div className="text-center py-12">
-                <Clock className="h-12 w-12 animate-spin mx-auto mb-4 text-blue-600" />
+                <Clock className="h-12 w-12 animate-spin mx-auto mb-4 text-teal-600" />
                 <p>Loading notifications...</p>
               </div>
             ) : notifications.length === 0 ? (

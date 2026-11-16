@@ -54,16 +54,16 @@ export default function AnalyticsPage() {
       value: insights ? `${insights.avg_resolution_time_minutes}m` : "0m",
       desc: "Mean Time to Resolve",
       icon: Clock,
-      color: "text-blue-500",
-      bg: "bg-blue-500/10"
+      color: "text-teal-500",
+      bg: "bg-teal-500/10"
     },
     {
       label: "Learned Patterns",
       value: insights?.patterns_learned || 0,
       desc: "Knowledge Base Size",
       icon: Brain,
-      color: "text-purple-500",
-      bg: "bg-purple-500/10"
+      color: "text-indigo-500",
+      bg: "bg-indigo-500/10"
     },
     {
       label: "Auto-Resolution",
@@ -89,9 +89,9 @@ export default function AnalyticsPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">System Intelligence</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight">Diagnostic Performance</h1>
             <p className="text-muted-foreground mt-1">
-              Performance metrics of the autonomous reasoning engine.
+              How well the diagnoses and fixes have held up.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetchInsights()} className="gap-2">
@@ -187,7 +187,7 @@ export default function AnalyticsPage() {
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-blue-500 transition-all duration-1000" 
+                      className="h-full bg-teal-500 transition-all duration-1000" 
                       style={{ width: `${insights && insights.total_incidents ? (insights.successful_actions / insights.total_incidents) * 100 : 0}%` }} 
                     />
                   </div>

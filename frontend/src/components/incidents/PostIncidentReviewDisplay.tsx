@@ -117,11 +117,11 @@ export default function PostIncidentReviewDisplay({
 
         {/* Lessons Learned */}
         {postmortem.lessons_learned.length > 0 && (
-          <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-medium mb-3 text-blue-800">📚 Lessons Learned</h4>
+          <div className="mt-4 p-4 bg-teal-50 rounded-lg">
+            <h4 className="font-medium mb-3 text-teal-800">📚 Lessons Learned</h4>
             <ul className="space-y-2">
               {postmortem.lessons_learned.map((item, index) => (
-                <li key={index} className="text-blue-700 flex gap-2">
+                <li key={index} className="text-teal-700 flex gap-2">
                   <span>•</span>
                   <span>{item}</span>
                 </li>
@@ -146,7 +146,7 @@ export default function PostIncidentReviewDisplay({
               const isCompleted = item.status === "completed";
               const priorityColors = {
                 low: "bg-gray-100 text-gray-700",
-                medium: "bg-blue-100 text-blue-700",
+                medium: "bg-teal-100 text-teal-700",
                 high: "bg-orange-100 text-orange-700",
                 critical: "bg-red-100 text-red-700",
               };
@@ -240,7 +240,7 @@ export default function PostIncidentReviewDisplay({
 
       {/* AI Evaluation */}
       {(postmortem.ai_hypothesis_correct != null || postmortem.ai_evaluation_notes) && (
-        <section className="p-4 bg-purple-50 rounded-lg">
+        <section className="p-4 bg-indigo-50 rounded-lg">
           <h3 className="font-semibold text-lg mb-3">🤖 AI Hypothesis Evaluation</h3>
 
           {postmortem.ai_hypothesis_correct !== null && (
