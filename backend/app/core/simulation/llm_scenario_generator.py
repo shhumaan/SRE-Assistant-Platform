@@ -130,9 +130,11 @@ class LLMScenarioGenerator:
 
     def _build_system_prompt(self) -> str:
         """Build the system prompt for scenario generation."""
-        return """You are an expert SRE (Site Reliability Engineer) and incident response specialist.
+        return """You are a senior SRE writing incident drills for the on-call rotation.
 
-Your task is to generate realistic incident scenarios for a microservices payment platform.
+Your task: generate realistic incident scenarios for a microservices payment platform.
+
+Write the way a page reads at 3 a.m.: short sentences, the symptom first, specific numbers, no filler.
 
 When generating scenarios:
 1. Create believable technical incidents with specific metrics

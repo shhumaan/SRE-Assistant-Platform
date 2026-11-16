@@ -415,18 +415,18 @@ class ActionSelector:
     ) -> str:
         """Generate human-readable action description."""
         descriptions = {
-            ActionType.RESTART_POD: f"Restart pods for {service_name} to clear potential memory leaks or stale state",
-            ActionType.SCALE_UP: f"Scale up {service_name} to handle increased load or compensate for degraded instances",
-            ActionType.SCALE_DOWN: f"Scale down {service_name} to optimize resource usage",
-            ActionType.ROLLBACK_DEPLOYMENT: f"Rollback {service_name} to previous deployment due to suspected regression",
+            ActionType.RESTART_POD: f"Restart {service_name} pods. Clears leaked memory and stale state",
+            ActionType.SCALE_UP: f"Scale up {service_name}. Adds capacity for load or covers degraded instances",
+            ActionType.SCALE_DOWN: f"Scale down {service_name}. Frees unused capacity",
+            ActionType.ROLLBACK_DEPLOYMENT: f"Rollback {service_name} to the previous deployment. Suspected regression",
         }
 
         base_description = descriptions.get(
             action_type,
-            f"Execute {action_type.value} on {service_name}",
+            f"Run {action_type.value} on {service_name}",
         )
 
-        return f"{base_description}. Root cause hypothesis: {hypothesis.description}"
+        return f"{base_description}. Likely cause: {hypothesis.description}"
 
     def _determine_target_resource(
         self,
