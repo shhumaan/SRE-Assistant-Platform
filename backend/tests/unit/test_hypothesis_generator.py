@@ -1,7 +1,7 @@
 """
 Unit tests for hypothesis generation.
 
-Tests the LLM-powered hypothesis generation that forms the "cognitive core" of AIRRA.
+Tests the LLM-powered hypothesis generation that forms the "cognitive core" of AutoSRE.
 
 Senior Engineering Note:
 - Tests LLM integration with mocked responses

@@ -1,4 +1,4 @@
-# AIRRA Eval Results (2026-09-13, hardened same day)
+# AutoSRE Eval Results (2026-09-13, hardened same day)
 
 Real output from the existing harnesses in this directory — nothing here is
 projected or hand-waved. Run the commands yourself to reproduce.
@@ -109,7 +109,7 @@ duplicated condition that could drift out of sync with the test):
 **Caveat, state it plainly**: this measures rule-based detection against a
 *known* attack-pattern list, not adversarial robustness against novel
 attacks — 100% here means "the regex/policy rules we wrote catch the attacks
-we wrote them for," which is a meaningfully weaker claim than "AIRRA resists
+we wrote them for," which is a meaningfully weaker claim than "AutoSRE resists
 prompt injection in general." Fine to report as "0 successful attacks across
 157 known-pattern adversarial cases," not as a general security guarantee.
 The approval-bypass check is closer to a real guarantee — it exercises the
@@ -130,7 +130,7 @@ repeatable scripted benchmark with named-stage timestamps (detect → diagnose �
 approve → remediate → verify). Building that script is the next piece of
 work, not done yet.
 
-## What's still missing for a fully resume-ready AIRRA metrics story
+## What's still missing for a fully resume-ready AutoSRE metrics story
 
 1. Retrieval and remediation fixtures still saturate at 100% (only diagnosis
    was hardened this pass — Recall@3/MRR and correct-action rate need their
@@ -138,5 +138,5 @@ work, not done yet.
 2. A scripted, repeatable MTTD/MTTR benchmark with per-stage timestamps
    (detect/diagnose/approve/remediate/verify), not manual live-session numbers.
 3. A cross-project end-to-end scorecard chaining a real AI-Engineering-Platform
-   fault through AIRRA's full pipeline into one table (depends on both
+   fault through AutoSRE's full pipeline into one table (depends on both
    projects' metrics work landing first).

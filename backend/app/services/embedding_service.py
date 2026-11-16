@@ -7,7 +7,7 @@ Design rationale:
 - Thread-safe: SentenceTransformer.encode() releases the GIL during inference,
   so multiple Celery threads can call embed_text() concurrently without contention.
 - CPU-only: No GPU required. Inference takes ~10-50ms per text on modern CPU.
-  For AIRRA's throughput (1-5 incidents/minute) this is negligible.
+  For AutoSRE's throughput (1-5 incidents/minute) this is negligible.
 
 Model choice — all-MiniLM-L6-v2:
 - 384 dimensions (compact for storage + cosine search)

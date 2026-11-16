@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * AIRRA Dashboard - Home Page
+ * AutoSRE Dashboard - Home Page
  *
  * Main dashboard showing system overview and quick links
  */
@@ -66,7 +66,7 @@ export default function HomePage() {
             <AlertCircle className="h-12 w-12 text-red-600 mx-auto mb-2" />
             <CardTitle className="text-center">Connection Error</CardTitle>
             <CardDescription className="text-center">
-              Unable to connect to AIRRA backend. Please ensure the backend is running.
+              Unable to connect to AutoSRE backend. Please ensure the backend is running.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">

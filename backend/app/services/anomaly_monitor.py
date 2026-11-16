@@ -133,9 +133,9 @@ class AnomalyMonitor:
         """
         Get list of services to monitor.
 
-        Reads from the AIRRA_MONITORED_SERVICES config setting.
+        Reads from the AUTOSRE_MONITORED_SERVICES config setting.
         Set via environment variable as a JSON array, e.g.:
-            AIRRA_MONITORED_SERVICES='["payment-service","order-service"]'
+            AUTOSRE_MONITORED_SERVICES='["payment-service","order-service"]'
 
         In a future iteration this could also query a service registry
         (Consul, Eureka) or the Kubernetes API.
@@ -153,7 +153,7 @@ class AnomalyMonitor:
         Falls back to the in-memory dict if Redis is unreachable.
         """
         try:
-            key = f"airra:anomaly_dedup:{service_name}"
+            key = f"autosre:anomaly_dedup:{service_name}"
             return bool(await get_redis().exists(key))
         except Exception as e:
             logger.warning(f"Redis dedup check failed for {service_name}, using in-memory fallback: {e}")
@@ -171,7 +171,7 @@ class AnomalyMonitor:
         the in-memory dict if Redis is unreachable.
         """
         try:
-            key = f"airra:anomaly_dedup:{service_name}"
+            key = f"autosre:anomaly_dedup:{service_name}"
             ttl = int(self.deduplication_window.total_seconds())
             await get_redis().set(key, "1", ex=ttl)
         except Exception as e:
@@ -240,7 +240,7 @@ class AnomalyMonitor:
             severity=severity,
             metrics_snapshot=metrics_snapshot,
             incident_context=incident_context,
-            detection_source="airra_monitor",
+            detection_source="autosre_monitor",
             log_suffix=f"anomalies: {len(anomalies)}",
         )
 
@@ -259,7 +259,7 @@ class AnomalyMonitor:
         path via _create_incident_row, so both sources are indistinguishable
         downstream. Returns False (no-op) if this service was already
         reported within the dedup window -- Alertmanager's own repeat_interval
-        throttles re-notification, but AIRRA's dedup is the source of truth
+        throttles re-notification, but AutoSRE's dedup is the source of truth
         shared across both detection paths.
         """
         if await self._is_recently_reported(service_name):

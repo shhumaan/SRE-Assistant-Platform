@@ -1,12 +1,12 @@
-# Service topology for AIRRA's topology-aware RCA:
+# Service topology for AutoSRE's topology-aware RCA:
 #   - blast-radius scoring (criticality of the affected subtree)
 #   - dependency confidence boost (hypothesis about an upstream that is also failing)
 #   - cross-incident correlation (incidents sharing a common upstream, 5-min window)
 #
 # Loaded by app/services/dependency_graph.py (first match of
 # config/service_dependencies.yaml relative to the backend working dir).
-# The graph is a flat namespace, so the two sets below coexist; AIRRA only ever
-# queries the services named in AIRRA_MONITORED_SERVICES for the active profile.
+# The graph is a flat namespace, so the two sets below coexist; AutoSRE only ever
+# queries the services named in AUTOSRE_MONITORED_SERVICES for the active profile.
 #
 # tier-0 = leaf infra, tier-1 = edge, tier-2 = internal service.
 
@@ -61,7 +61,7 @@ services:
     criticality: high
 
   # --- AI Engineering Platform ('kubernetes' profile, namespace ai-platform) ---
-  # docs/superpowers/specs/2026-09-10-airra-ai-platform-integration-design.md
+  # docs/superpowers/specs/2026-09-10-autosre-ai-platform-integration-design.md
   # `redis` above is shared (tool_runner also depends on it).
   api:
     depends_on: [orchestrator]

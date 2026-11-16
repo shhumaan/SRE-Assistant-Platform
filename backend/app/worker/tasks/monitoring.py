@@ -64,8 +64,8 @@ def run_retention_cleanup() -> dict:
     Delete rows past their configured retention window from append-only tables.
 
     Beat calls this once a day. Each table's window is independently configured
-    (AIRRA_NOTIFICATION_RETENTION_DAYS / AIRRA_INCIDENT_EVENT_RETENTION_DAYS /
-    AIRRA_AUDIT_LOG_RETENTION_DAYS) and defaults to 0 (disabled) — this is a
+    (AUTOSRE_NOTIFICATION_RETENTION_DAYS / AUTOSRE_INCIDENT_EVENT_RETENTION_DAYS /
+    AUTOSRE_AUDIT_LOG_RETENTION_DAYS) and defaults to 0 (disabled) — this is a
     no-op until an operator opts in.
     """
     try:
@@ -244,7 +244,7 @@ async def _notify_escalation_slack(
 
     Unlike NotificationService._send_slack(), this bypasses the per-engineer
     routing layer — escalation is a channel-level broadcast, not a personal page.
-    Falls back to simulation mode (log only) when AIRRA_SLACK_WEBHOOK_URL is unset.
+    Falls back to simulation mode (log only) when AUTOSRE_SLACK_WEBHOOK_URL is unset.
     """
     import httpx
 
@@ -254,7 +254,7 @@ async def _notify_escalation_slack(
     if not webhook_url:
         logger.info(
             f"[SLACK SIMULATION] Escalation alert for incident {incident_id}: "
-            f"{title} — set AIRRA_SLACK_WEBHOOK_URL to enable real delivery"
+            f"{title} — set AUTOSRE_SLACK_WEBHOOK_URL to enable real delivery"
         )
         return
 

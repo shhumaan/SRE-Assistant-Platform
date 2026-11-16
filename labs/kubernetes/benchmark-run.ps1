@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-  One fault-injection cycle against the airra-lab kind cluster, timestamped
-  at every pipeline stage: inject -> first telemetry change -> AIRRA
+  One fault-injection cycle against the autosre-lab kind cluster, timestamped
+  at every pipeline stage: inject -> first telemetry change -> AutoSRE
   incident -> diagnosis -> approval -> remediation -> recovery verified.
 #>
 [CmdletBinding()]
 param(
-    [string]$AirraUrl = 'http://localhost:8000',
-    [string]$AirraApiKey = $env:AIRRA_API_KEY,
-    [string]$AirraEnvFile = "$HOME\AIRRA\.env",
+    [string]$AutoSREUrl = 'http://localhost:8000',
+    [string]$AutoSREApiKey = $env:AUTOSRE_API_KEY,
+    [string]$AutoSREEnvFile = "$HOME\AutoSRE\.env",
     [string]$PrometheusUrl = 'http://localhost:9091',
-    [string]$Namespace = 'airra-lab',
+    [string]$Namespace = 'autosre-lab',
     [string]$TargetService = 'payment-service',
     [string]$OutFile = $null
 )
@@ -24,16 +24,16 @@ function Get-EnvValue([string]$file, [string]$key) {
     if ($m) { return $m[0].Matches.Groups[1].Value.Trim() }
     return $null
 }
-if (-not $AirraApiKey) { $AirraApiKey = Get-EnvValue $AirraEnvFile 'AIRRA_API_KEY' }
-if (-not $AirraApiKey) { throw "AIRRA_API_KEY not found. Pass -AirraApiKey or check -AirraEnvFile." }
+if (-not $AutoSREApiKey) { $AutoSREApiKey = Get-EnvValue $AutoSREEnvFile 'AUTOSRE_API_KEY' }
+if (-not $AutoSREApiKey) { throw "AUTOSRE_API_KEY not found. Pass -AutoSREApiKey or check -AutoSREEnvFile." }
 
-function Invoke-AirraApi([string]$Method, [string]$Path, [object]$Body = $null) {
-    $headers = @{ 'X-API-Key' = $AirraApiKey }
+function Invoke-AutoSREApi([string]$Method, [string]$Path, [object]$Body = $null) {
+    $headers = @{ 'X-API-Key' = $AutoSREApiKey }
     if ($Body) {
-        return Invoke-RestMethod "$AirraUrl$Path" -Method $Method -Headers $headers `
+        return Invoke-RestMethod "$AutoSREUrl$Path" -Method $Method -Headers $headers `
             -ContentType 'application/json' -Body ($Body | ConvertTo-Json)
     }
-    return Invoke-RestMethod "$AirraUrl$Path" -Method $Method -Headers $headers
+    return Invoke-RestMethod "$AutoSREUrl$Path" -Method $Method -Headers $headers
 }
 function Iso($dt) { if ($null -eq $dt) { return $null }; return $dt.ToUniversalTime().ToString('o') }
 function DeltaSec($from, $to) { if ($null -eq $to) { return $null }; return [math]::Round(($to - $from).TotalSeconds, 1) }
@@ -66,7 +66,7 @@ try {
     if (-not $telemetryAt) { $failureStage = 'first_telemetry'; throw "No telemetry change observed within 90s." }
     $stages.first_telemetry_at = Iso $telemetryAt
 
-    # --- Stage 3: AIRRA incident created ---
+    # --- Stage 3: AutoSRE incident created ---
     # Filter on affected_service + recency + a pod_restart_count evidence key so an
     # unrelated request_rate/latency false-positive on the same service (this lab's
     # load-generator produces some ambient noise, see labs/kubernetes/RESULTS.md)
@@ -74,7 +74,7 @@ try {
     $incident = $null
     for ($i = 0; $i -lt 24; $i++) {
         Start-Sleep -Seconds 5
-        $list = Invoke-AirraApi -Method Get -Path "/api/v1/incidents?page=1"
+        $list = Invoke-AutoSREApi -Method Get -Path "/api/v1/incidents?page=1"
         $items = if ($list.items) { $list.items } elseif ($list.data) { $list.data } else { $list }
         $found = $items | Where-Object {
             $_.affected_service -eq $TargetService -and
@@ -83,7 +83,7 @@ try {
         } | Select-Object -First 1
         if ($found) { $incident = $found; break }
     }
-    if (-not $incident) { $failureStage = 'incident_detected'; throw "AIRRA did not create a pod_restart_count incident within 2 minutes." }
+    if (-not $incident) { $failureStage = 'incident_detected'; throw "AutoSRE did not create a pod_restart_count incident within 2 minutes." }
     $incidentId = $incident.id
     $stages.incident_detected_at = Iso ([DateTime]::Parse($incident.detected_at).ToUniversalTime())
 
@@ -93,13 +93,13 @@ try {
     # here the incident may already be past DETECTED, and POST /analyze 400s on
     # any status other than DETECTED. Only call it if still needed.
     if ($incident.status -eq 'detected') {
-        try { $null = Invoke-AirraApi -Method Post -Path "/api/v1/incidents/$($incident.id)/analyze" }
+        try { $null = Invoke-AutoSREApi -Method Post -Path "/api/v1/incidents/$($incident.id)/analyze" }
         catch { Write-Warning "  /analyze returned an error (likely already auto-triggered): $($_.Exception.Message)" }
     }
     $analyzed = $null
     for ($i = 0; $i -lt 24; $i++) {
         Start-Sleep -Seconds 5
-        $cur = Invoke-AirraApi -Method Get -Path "/api/v1/incidents/$($incident.id)"
+        $cur = Invoke-AutoSREApi -Method Get -Path "/api/v1/incidents/$($incident.id)"
         if ($cur.status -eq 'pending_approval') { $analyzed = $cur; break }
     }
     if (-not $analyzed) { $failureStage = 'diagnosis_complete'; throw "Analysis did not reach pending_approval within 2 minutes." }
@@ -111,17 +111,17 @@ try {
     $actionId = $analyzed.actions[0].id
 
     # --- Stage 5: approved ---
-    $null = Invoke-AirraApi -Method Post -Path "/api/v1/approvals/$actionId/approve" -Body @{ approved_by = 'benchmark-harness' }
+    $null = Invoke-AutoSREApi -Method Post -Path "/api/v1/approvals/$actionId/approve" -Body @{ approved_by = 'benchmark-harness' }
     $stages.approved_at = Iso (Get-Date)
 
     # --- Stage 6: remediation executed ---
-    $executed = Invoke-AirraApi -Method Post -Path "/api/v1/actions/$actionId/execute"
+    $executed = Invoke-AutoSREApi -Method Post -Path "/api/v1/actions/$actionId/execute"
     $stages.remediation_executed_at = Iso (Get-Date)
     $executionMode = $executed.execution_mode
 
     # --- Stage 7: recovery verified (wait out verify_action_task's stabilization window, then confirm still RESOLVED) ---
     Start-Sleep -Seconds 35   # settings.verification_stabilization_seconds default (30s) + buffer
-    $final = Invoke-AirraApi -Method Get -Path "/api/v1/incidents/$($incident.id)"
+    $final = Invoke-AutoSREApi -Method Get -Path "/api/v1/incidents/$($incident.id)"
     if ($final.status -ne 'resolved') {
         $failureStage = 'recovery_verified'
         throw "Incident did not stay resolved after verification window (status: $($final.status))."
@@ -143,7 +143,7 @@ finally {
     # into Prometheus's history right when the detector's 5-min lookback window
     # (prometheus_client.py's default lookback_minutes=5) is trying to settle.
     & "$PSScriptRoot\chaos.ps1" recover | Out-Host
-    try { docker exec airra-redis redis-cli DEL "airra:anomaly_dedup:$TargetService" | Out-Null } catch {}
+    try { docker exec autosre-redis redis-cli DEL "autosre:anomaly_dedup:$TargetService" | Out-Null } catch {}
 }
 
 if (-not $stages.fault_injected_at) {

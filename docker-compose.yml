@@ -1,50 +1,50 @@
 
 x-backend-env: &backend-env
-  AIRRA_DATABASE_URL: postgresql+asyncpg://airra:${POSTGRES_PASSWORD:-airra}@postgres:5432/airra
-  AIRRA_REDIS_URL: redis://redis:6379/0
-  AIRRA_PROMETHEUS_URL: ${AIRRA_PROMETHEUS_URL:-http://prometheus:9090}
-  AIRRA_ENVIRONMENT: development
-  AIRRA_DEBUG: "true"
-  AIRRA_LOG_LEVEL: INFO
-  AIRRA_API_KEY: ${AIRRA_API_KEY}
-  AIRRA_LLM_PROVIDER: ${AIRRA_LLM_PROVIDER:-groq}
+  AUTOSRE_DATABASE_URL: postgresql+asyncpg://autosre:${POSTGRES_PASSWORD:-autosre}@postgres:5432/autosre
+  AUTOSRE_REDIS_URL: redis://redis:6379/0
+  AUTOSRE_PROMETHEUS_URL: ${AUTOSRE_PROMETHEUS_URL:-http://prometheus:9090}
+  AUTOSRE_ENVIRONMENT: development
+  AUTOSRE_DEBUG: "true"
+  AUTOSRE_LOG_LEVEL: INFO
+  AUTOSRE_API_KEY: ${AUTOSRE_API_KEY}
+  AUTOSRE_LLM_PROVIDER: ${AUTOSRE_LLM_PROVIDER:-groq}
   # reasoning tasks (analysis, hypotheses). Default needs a paid Groq tier;
-  # override in .env (e.g. AIRRA_LLM_MODEL=llama-3.1-8b-instant) for free-tier keys.
-  AIRRA_LLM_MODEL: ${AIRRA_LLM_MODEL:-llama-3.3-70b-versatile}
-  AIRRA_LLM_GENERATOR_MODEL: ${AIRRA_LLM_GENERATOR_MODEL:-llama-3.1-8b-instant} # creative tasks — Groq free tier
+  # override in .env (e.g. AUTOSRE_LLM_MODEL=llama-3.1-8b-instant) for free-tier keys.
+  AUTOSRE_LLM_MODEL: ${AUTOSRE_LLM_MODEL:-llama-3.3-70b-versatile}
+  AUTOSRE_LLM_GENERATOR_MODEL: ${AUTOSRE_LLM_GENERATOR_MODEL:-llama-3.1-8b-instant} # creative tasks — Groq free tier
   # Circuit breaker: 0 = unbounded. Set nonzero so a stuck retry loop or a
   # misconfigured provider can't burn the whole daily quota unnoticed.
-  AIRRA_DAILY_TOKEN_BUDGET: ${AIRRA_DAILY_TOKEN_BUDGET:-500000}
+  AUTOSRE_DAILY_TOKEN_BUDGET: ${AUTOSRE_DAILY_TOKEN_BUDGET:-500000}
  
-  AIRRA_OPENAI_API_KEY: ${AIRRA_OPENAI_API_KEY}
-  AIRRA_SLACK_WEBHOOK_URL: ${AIRRA_SLACK_WEBHOOK_URL:-}
-  AIRRA_ALERTMANAGER_WEBHOOK_TOKEN: ${AIRRA_ALERTMANAGER_WEBHOOK_TOKEN:-airra-alertmanager-webhook-dev-secret}
-  AIRRA_OTEL_ENABLED: ${AIRRA_OTEL_ENABLED:-false}
-  AIRRA_OTEL_ENDPOINT: http://jaeger:4317
+  AUTOSRE_OPENAI_API_KEY: ${AUTOSRE_OPENAI_API_KEY}
+  AUTOSRE_SLACK_WEBHOOK_URL: ${AUTOSRE_SLACK_WEBHOOK_URL:-}
+  AUTOSRE_ALERTMANAGER_WEBHOOK_TOKEN: ${AUTOSRE_ALERTMANAGER_WEBHOOK_TOKEN:-autosre-alertmanager-webhook-dev-secret}
+  AUTOSRE_OTEL_ENABLED: ${AUTOSRE_OTEL_ENABLED:-false}
+  AUTOSRE_OTEL_ENDPOINT: http://jaeger:4317
 
   # Metric profile: 'demo' (synthetic portfolio simulator, default) or 'kubernetes'
   # (real instrumented workload — the kind lab, or the AI Engineering Platform
-  # reached over the `airra-mesh` network). Override the three below in .env for
+  # reached over the `autosre-mesh` network). Override the three below in .env for
   # the integrated run; defaults keep the demo behaviour unchanged.
-  AIRRA_PROMETHEUS_METRIC_PROFILE: ${AIRRA_PROMETHEUS_METRIC_PROFILE:-demo}
-  AIRRA_KUBERNETES_NAMESPACE: ${AIRRA_KUBERNETES_NAMESPACE:-airra-lab}
-  AIRRA_MONITORED_SERVICES: '${AIRRA_MONITORED_SERVICES:-["payment-service","order-service","user-service","inventory-service","notification-service"]}'
+  AUTOSRE_PROMETHEUS_METRIC_PROFILE: ${AUTOSRE_PROMETHEUS_METRIC_PROFILE:-demo}
+  AUTOSRE_KUBERNETES_NAMESPACE: ${AUTOSRE_KUBERNETES_NAMESPACE:-autosre-lab}
+  AUTOSRE_MONITORED_SERVICES: '${AUTOSRE_MONITORED_SERVICES:-["payment-service","order-service","user-service","inventory-service","notification-service"]}'
 
 services:
   # PostgreSQL Database
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: airra-postgres
+    container_name: autosre-postgres
     environment:
-      POSTGRES_USER: airra
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-airra}
-      POSTGRES_DB: airra
+      POSTGRES_USER: autosre
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-autosre}
+      POSTGRES_DB: autosre
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U airra"]
+      test: ["CMD-SHELL", "pg_isready -U autosre"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -52,7 +52,7 @@ services:
   # Redis for caching, Celery broker/backend, and redbeat schedule state
   redis:
     image: redis:7-alpine
-    container_name: airra-redis
+    container_name: autosre-redis
     ports:
       - "6379:6379"
     volumes:
@@ -66,7 +66,7 @@ services:
   # Redis Exporter — exposes redis_memory_used_bytes, redis_up, etc. to Prometheus
   redis-exporter:
     image: oliver006/redis_exporter:v1.62.0-alpine
-    container_name: airra-redis-exporter
+    container_name: autosre-redis-exporter
     environment:
       REDIS_ADDR: redis://redis:6379
     ports:
@@ -79,10 +79,10 @@ services:
   # Prometheus for metrics collection
   prometheus:
     image: prom/prometheus:latest
-    container_name: airra-prometheus
+    container_name: autosre-prometheus
     networks:
       - default
-      - airra-mesh   # so it can scrape the AI Engineering Platform's ai-backend:8000
+      - autosre-mesh   # so it can scrape the AI Engineering Platform's ai-backend:8000
     ports:
       - "9090:9090"
     volumes:
@@ -102,7 +102,7 @@ services:
 
   alertmanager:
     image: prom/alertmanager:latest
-    container_name: airra-alertmanager
+    container_name: autosre-alertmanager
     networks:
       - default
     ports:
@@ -121,12 +121,12 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: airra-db-migrate
+    container_name: autosre-db-migrate
     command: alembic upgrade head
     environment:
-      AIRRA_DATABASE_URL: postgresql+asyncpg://airra:${POSTGRES_PASSWORD:-airra}@postgres:5432/airra
-      AIRRA_REDIS_URL: redis://redis:6379/0
-      AIRRA_API_KEY: ${AIRRA_API_KEY}
+      AUTOSRE_DATABASE_URL: postgresql+asyncpg://autosre:${POSTGRES_PASSWORD:-autosre}@postgres:5432/autosre
+      AUTOSRE_REDIS_URL: redis://redis:6379/0
+      AUTOSRE_API_KEY: ${AUTOSRE_API_KEY}
     depends_on:
       postgres:
         condition: service_healthy
@@ -137,7 +137,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: airra-backend
+    container_name: autosre-backend
     environment:
       <<: *backend-env
     ports:
@@ -158,7 +158,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: airra-celery-worker
+    container_name: autosre-celery-worker
     # Handles high-frequency tasks: anomaly checks, embeddings, escalation checks.
     # Kept separate from the analysis queue so fast monitoring tasks are never
     # starved behind slow 3-8s LLM calls (and vice versa).
@@ -183,7 +183,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: airra-celery-analysis
+    container_name: autosre-celery-analysis
     # Dedicated pool for LLM analysis tasks (3-8s each).
     # concurrency=2 caps parallel LLM calls to avoid saturating the free-tier
     # API rate limit while still allowing pipelined analysis on burst incidents.
@@ -208,7 +208,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: airra-celery-beat
+    container_name: autosre-celery-beat
     command: celery -A app.worker.celery_app beat --loglevel=info
     environment:
       <<: *backend-env
@@ -227,15 +227,15 @@ services:
       retries: 3
       start_period: 15s
 
-  # AIRRA Frontend (Next.js)
+  # AutoSRE Frontend (Next.js)
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
-    container_name: airra-frontend
+    container_name: autosre-frontend
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000
-      BACKEND_API_KEY: ${AIRRA_API_KEY}
+      BACKEND_API_KEY: ${AUTOSRE_API_KEY}
     ports:
       - "3000:3000"
     depends_on:
@@ -245,10 +245,10 @@ services:
       - /app/node_modules
       - /app/.next
 
-  # Jaeger — distributed tracing UI (enabled when AIRRA_OTEL_ENABLED=true)
+  # Jaeger — distributed tracing UI (enabled when AUTOSRE_OTEL_ENABLED=true)
   jaeger:
     image: jaegertracing/all-in-one:1.55
-    container_name: airra-jaeger
+    container_name: autosre-jaeger
     ports:
       - "16686:16686"   # Jaeger UI
       - "4317:4317"     # OTLP gRPC receiver (backend → Jaeger)
@@ -262,10 +262,10 @@ services:
     profiles:
       - tracing
 
-  # Grafana — pre-provisioned with Prometheus datasource and AIRRA dashboard
+  # Grafana — pre-provisioned with Prometheus datasource and AutoSRE dashboard
   grafana:
     image: grafana/grafana:10.4.0
-    container_name: airra-grafana
+    container_name: autosre-grafana
     ports:
       - "3001:3000"
     environment:
@@ -286,11 +286,11 @@ services:
 networks:
   default:
   # Cross-stack bridge to the AI Engineering Platform. Created once out of band
-  # (`docker network create airra-mesh`); both stacks attach as external so
+  # (`docker network create autosre-mesh`); both stacks attach as external so
   # neither owns it and stack up-order does not matter.
-  airra-mesh:
+  autosre-mesh:
     external: true
-    name: airra-mesh
+    name: autosre-mesh
 
 volumes:
   postgres_data:

@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: airra
+  name: autosre
   labels:
-    app.kubernetes.io/name: airra
+    app.kubernetes.io/name: autosre
     app.kubernetes.io/managed-by: kubectl

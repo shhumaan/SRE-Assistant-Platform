@@ -1,4 +1,4 @@
-airra/
+autosre/
 ├── README.md                          # Comprehensive project overview
 ├── ARCHITECTURE.md                    # System design document
 ├── DEPLOYMENT.md                      # Setup and deployment guide

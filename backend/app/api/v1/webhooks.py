@@ -1,11 +1,11 @@
 """
-Push-based detection: Prometheus Alertmanager -> AIRRA webhook.
+Push-based detection: Prometheus Alertmanager -> AutoSRE webhook.
 
 Replaces the ~15-60s Beat polling delay for services whose anomaly is already
 expressible as a native PromQL alerting rule (see
 monitoring/prometheus/alerts/ai-platform-anomaly.yml) -- Alertmanager fires
 the moment its own evaluation_interval (15s) sees the rule go true, and pushes
-here immediately instead of AIRRA having to ask.
+here immediately instead of AutoSRE having to ask.
 
 The polling path (anomaly_monitor.py) is NOT removed: it stays as a slower,
 independent fallback covering metrics/services without a native alerting
@@ -43,7 +43,7 @@ async def alertmanager_webhook(payload: dict) -> dict:
     created = 0
     for alert in alerts:
         if alert.get("status") != "firing":
-            continue  # ignore "resolved" notifications -- AIRRA resolves via its own lifecycle
+            continue  # ignore "resolved" notifications -- AutoSRE resolves via its own lifecycle
 
         labels = alert.get("labels", {})
         annotations = alert.get("annotations", {})

@@ -42,7 +42,7 @@ class EventLogger:
             incident_id: Incident UUID
             event_type: Type of event (from IncidentEventType enum)
             description: Human-readable description for timeline
-            actor: Who triggered this (e.g., "alice@company.com", "system", "airra-bot")
+            actor: Who triggered this (e.g., "alice@company.com", "system", "autosre-bot")
             metadata: Additional event-specific data
 
         Returns:
@@ -54,7 +54,7 @@ class EventLogger:
                 incident_id=incident.id,
                 event_type=IncidentEventType.HYPOTHESES_GENERATED,
                 description="AI generated 3 hypotheses",
-                actor="airra-bot",
+                actor="autosre-bot",
                 metadata={"count": 3, "top_confidence": 0.87}
             )
         """
@@ -108,7 +108,7 @@ class EventLogger:
             incident_id=incident_id,
             event_type=IncidentEventType.HYPOTHESES_GENERATED,
             description=f"AI generated {hypothesis_count} hypotheses (top confidence: {top_confidence:.0%})",
-            actor="airra-bot",
+            actor="autosre-bot",
             metadata={"count": hypothesis_count, "top_confidence": top_confidence}
         )
 
@@ -161,7 +161,7 @@ class EventLogger:
             incident_id=incident_id,
             event_type=IncidentEventType.ACTION_COMPLETED if success else IncidentEventType.ACTION_FAILED,
             description=f"Action {status}: {action_type}",
-            actor="airra-bot",
+            actor="autosre-bot",
             metadata=details or {}
         )
 
@@ -179,7 +179,7 @@ class EventLogger:
             incident_id=incident_id,
             event_type=IncidentEventType.VERIFICATION_PASSED if passed else IncidentEventType.VERIFICATION_FAILED,
             description=f"Verification {status}",
-            actor="airra-bot",
+            actor="autosre-bot",
             metadata=metrics or {}
         )
 

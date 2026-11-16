@@ -1,12 +1,12 @@
-# AIRRA Backend
+# AutoSRE Backend
 
-**Autonomous Incident Response & Reliability Agent** - Production-inspired research system for intelligent incident management.
+**AutoSRE** - signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration. Production-inspired research system for intelligent incident management.
 
 > **Note**: This is a research and demonstration system inspired by production incident response patterns. It is NOT a complete production system. Missing: RBAC, CMDB integration, comprehensive audit logs, policy enforcement, compliance controls, and organizational governance frameworks. Use this as a foundation to build production systems tailored to your organization's requirements.
 
 ## Architecture Overview
 
-AIRRA uses a layered architecture implementing the perception-reasoning-decision-execution pattern:
+AutoSRE uses a layered architecture implementing the perception-reasoning-decision-execution pattern:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -107,7 +107,7 @@ See [PHASE3_ENHANCEMENTS.md](./PHASE3_ENHANCEMENTS.md) for detailed documentatio
 
 1. **Clone and navigate to project:**
 ```bash
-cd "Autonomous Incident Response & Reliability Agent (AIRRA)"
+cd "AutoSRE"
 ```
 
 2. **Set up environment variables:**
@@ -125,7 +125,7 @@ This starts:
 - PostgreSQL (port 5432)
 - Redis (port 6379)
 - Prometheus (port 9090)
-- AIRRA Backend (port 8000)
+- AutoSRE Backend (port 8000)
 
 4. **Access the API:**
 - API Documentation: http://localhost:8000/docs
@@ -255,17 +255,17 @@ backend/
 
 ## Configuration
 
-All configuration is via environment variables with the `AIRRA_` prefix.
+All configuration is via environment variables with the `AUTOSRE_` prefix.
 
 ### Key Settings
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `AIRRA_LLM_PROVIDER` | `anthropic` | LLM provider (`anthropic` or `openai`) |
-| `AIRRA_LLM_MODEL` | `claude-3-5-sonnet-20241022` | Model identifier |
-| `AIRRA_ANOMALY_THRESHOLD_SIGMA` | `3.0` | Z-score threshold for anomalies |
-| `AIRRA_CONFIDENCE_THRESHOLD_HIGH` | `0.8` | High confidence threshold |
-| `AIRRA_DRY_RUN_MODE` | `true` | Enable dry-run (safe testing) |
+| `AUTOSRE_LLM_PROVIDER` | `anthropic` | LLM provider (`anthropic` or `openai`) |
+| `AUTOSRE_LLM_MODEL` | `claude-3-5-sonnet-20241022` | Model identifier |
+| `AUTOSRE_ANOMALY_THRESHOLD_SIGMA` | `3.0` | Z-score threshold for anomalies |
+| `AUTOSRE_CONFIDENCE_THRESHOLD_HIGH` | `0.8` | High confidence threshold |
+| `AUTOSRE_DRY_RUN_MODE` | `true` | Enable dry-run (safe testing) |
 
 See `.env.example` for complete list.
 

@@ -1,4 +1,4 @@
-# AIRRA Demo Scripts
+# AutoSRE Demo Scripts
 
 Beautiful CLI demos for the Incident Simulator with rich terminal output.
 
@@ -7,7 +7,7 @@ Beautiful CLI demos for the Incident Simulator with rich terminal output.
 ### 1. Install Dependencies
 
 ```bash
-# From the AIRRA root directory
+# From the AutoSRE root directory
 pip install -r scripts/requirements.txt
 ```
 
@@ -92,7 +92,7 @@ Each includes:
 - 📖 Background story
 - 🔍 What happened and why
 - 📊 Symptom details
-- 🤖 What AIRRA will do
+- 🤖 What AutoSRE will do
 - 📚 Learning points
 
 ---
@@ -176,7 +176,7 @@ python mock-services/payment-service.py
 
 1. **Start simple**: Begin with `memory_leak_gradual` or `cpu_spike_traffic_surge`
 2. **Add narrative**: Use the scenario-specific demos (`demo_*.py`) for context
-3. **Discuss decisions**: Pause to explain why AIRRA chose certain hypotheses
+3. **Discuss decisions**: Pause to explain why AutoSRE chose certain hypotheses
 4. **Compare actions**: Show how risk levels and blast radius affect recommendations
 
 ### For Testing
@@ -197,7 +197,7 @@ python mock-services/payment-service.py
 ### List View
 ```
 ╭─────────────────────────────────────────────────────────╮
-│           AIRRA Incident Simulator                      │
+│           AutoSRE Incident Simulator                      │
 │   Pre-packaged realistic incident scenarios for demos   │
 ╰─────────────────────────────────────────────────────────╯
 

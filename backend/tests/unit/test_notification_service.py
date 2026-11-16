@@ -22,7 +22,7 @@ def _make_service():
     mock_settings.smtp_port = 587
     mock_settings.smtp_username = ""
     mock_settings.smtp_password.get_secret_value.return_value = ""
-    mock_settings.smtp_from_email = "airra@test.com"
+    mock_settings.smtp_from_email = "autosre@test.com"
     mock_settings.smtp_use_tls = False
     mock_settings.frontend_url = "http://localhost:3000"
     mock_settings.slack_webhook_url = ""

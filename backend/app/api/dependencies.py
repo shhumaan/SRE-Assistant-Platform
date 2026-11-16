@@ -31,7 +31,7 @@ async def verify_api_key(
     # Always require API key to be configured
     if not configured_key:
         logger.error(
-            "API key not configured. Set AIRRA_API_KEY in environment. "
+            "API key not configured. Set AUTOSRE_API_KEY in environment. "
             "For development, use a test key like 'dev-test-key-12345'"
         )
         raise HTTPException(
@@ -61,12 +61,12 @@ async def verify_alertmanager_token(
 ) -> None:
     """
     Verify the shared secret Prometheus Alertmanager presents as
-    ``Authorization: Bearer <token>`` when it calls AIRRA's webhook.
+    ``Authorization: Bearer <token>`` when it calls AutoSRE's webhook.
 
     A dedicated static token (not the JWT flow, not X-API-Key) because
     Alertmanager's config file has no env-var interpolation -- the same
     literal value must be hardcoded in monitoring/prometheus/alertmanager.yml
-    and set here via AIRRA_ALERTMANAGER_WEBHOOK_TOKEN.
+    and set here via AUTOSRE_ALERTMANAGER_WEBHOOK_TOKEN.
     """
     configured = settings.alertmanager_webhook_token
     if not credentials or not secrets.compare_digest(credentials.credentials, configured):

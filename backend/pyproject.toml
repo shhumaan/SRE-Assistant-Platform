@@ -1,7 +1,7 @@
 [tool.poetry]
-name = "airra-backend"
+name = "autosre-backend"
 version = "0.1.0"
-description = "Autonomous Incident Response & Reliability Agent - Backend Service"
+description = "AutoSRE backend - signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration"
 authors = ["Your Name <your.email@example.com>"]
 readme = "README.md"
 packages = [{include = "app"}]

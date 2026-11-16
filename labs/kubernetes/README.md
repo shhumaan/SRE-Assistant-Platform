@@ -1,8 +1,8 @@
-# AIRRA Kubernetes Incident Lab
+# AutoSRE Kubernetes Incident Lab
 
-This is a local, disposable Kubernetes environment for demonstrating that AIRRA
+This is a local, disposable Kubernetes environment for demonstrating that AutoSRE
 can observe failures which originate in running infrastructure. It is not a
-claim that AIRRA has been connected to a production cluster.
+claim that AutoSRE has been connected to a production cluster.
 
 The request path is `load-generator -> api-service -> order-service +
 payment-service -> PostgreSQL + Redis`. Each application emits Prometheus
@@ -14,30 +14,30 @@ from kube-state-metrics.
 Prerequisites: Docker Desktop, `kind`, and `kubectl`.
 
 ```powershell
-kind create cluster --name airra-lab --config labs/kubernetes/kind-config.yaml
-docker build -t airra-lab-service:local labs/kubernetes
-kind load docker-image airra-lab-service:local --name airra-lab
+kind create cluster --name autosre-lab --config labs/kubernetes/kind-config.yaml
+docker build -t autosre-lab-service:local labs/kubernetes
+kind load docker-image autosre-lab-service:local --name autosre-lab
 kubectl apply -f labs/kubernetes/manifests/workloads.yaml
 kubectl apply -f labs/kubernetes/manifests/observability.yaml
-kubectl -n airra-lab rollout status deployment/api-service
+kubectl -n autosre-lab rollout status deployment/api-service
 ```
 
-Prometheus is available at `http://localhost:9091` (not 9090 — AIRRA's own
+Prometheus is available at `http://localhost:9091` (not 9090 — AutoSRE's own
 bundled Prometheus in `docker-compose.yml` already owns host port 9090, and
 `backend` has a hard `depends_on: prometheus: condition: service_healthy`, so
 the two can't share a port). Wait two minutes so the detector has a baseline,
-then run AIRRA with these environment variables:
+then run AutoSRE with these environment variables:
 
 ```powershell
-$env:AIRRA_PROMETHEUS_URL = "http://host.docker.internal:9091"
-$env:AIRRA_PROMETHEUS_METRIC_PROFILE = "kubernetes"
-$env:AIRRA_KUBERNETES_NAMESPACE = "airra-lab"
-$env:AIRRA_MONITORED_SERVICES = '["api-service","order-service","payment-service"]'
+$env:AUTOSRE_PROMETHEUS_URL = "http://host.docker.internal:9091"
+$env:AUTOSRE_PROMETHEUS_METRIC_PROFILE = "kubernetes"
+$env:AUTOSRE_KUBERNETES_NAMESPACE = "autosre-lab"
+$env:AUTOSRE_MONITORED_SERVICES = '["api-service","order-service","payment-service"]'
 docker compose up --build
 ```
 
-`host.docker.internal` is for the Docker Compose backend. If AIRRA itself runs
-in Kubernetes, set `AIRRA_PROMETHEUS_URL=http://prometheus.airra-lab.svc:9090`
+`host.docker.internal` is for the Docker Compose backend. If AutoSRE itself runs
+in Kubernetes, set `AUTOSRE_PROMETHEUS_URL=http://prometheus.autosre-lab.svc:9090`
 (in-cluster, so the NodePort/host-port clash above doesn't apply). Keep the
 normal Compose demo profile set to `demo`; it remains explicitly synthetic.
 
@@ -45,15 +45,15 @@ normal Compose demo profile set to `demo`; it remains explicitly synthetic.
 
 ```powershell
 .\labs\kubernetes\chaos.ps1 crashloop
-kubectl -n airra-lab get pods -w
+kubectl -n autosre-lab get pods -w
 ```
 
 The payment pod should show `CrashLoopBackOff`; after scrape and monitor cycles,
-AIRRA should create an incident whose evidence includes `pod_restart_count`.
+AutoSRE should create an incident whose evidence includes `pod_restart_count`.
 Verify the metric independently in Prometheus:
 
 ```promql
-sum(kube_pod_container_status_restarts_total{namespace="airra-lab",pod=~"payment-service-.*"})
+sum(kube_pod_container_status_restarts_total{namespace="autosre-lab",pod=~"payment-service-.*"})
 ```
 
 Other reproducible failure modes:
@@ -65,7 +65,7 @@ Other reproducible failure modes:
 | `chaos.ps1 recover` | Removes all injected configuration and restores Redis. |
 
 Do not run the fault script against any cluster except the disposable local
-`airra-lab` cluster. Clean up with `kind delete cluster --name airra-lab`.
+`autosre-lab` cluster. Clean up with `kind delete cluster --name autosre-lab`.
 
 ## Verified live (2026-09-13)
 
@@ -74,7 +74,7 @@ Ran end-to-end against a real `kind` cluster (not just reviewed as code):
 - **`crashloop`**: injected on `payment-service`. Real `CrashLoopBackOff`
   observed via `kubectl get pods`. `kube_pod_container_status_restarts_total`
   climbed (confirmed independently via the Prometheus HTTP API, not just
-  AIRRA's own read of it). AIRRA's ensemble detector fired all three methods
+  AutoSRE's own read of it). AutoSRE's ensemble detector fired all three methods
   (zscore/ewma/mad) in agreement, confidence 0.99 — the strongest signal type
   in the whole test, because a restart count going 0→1 against a near-zero
   baseline is unambiguous in a way rate-based metrics rarely are. Incident
@@ -96,18 +96,18 @@ Ran end-to-end against a real `kind` cluster (not just reviewed as code):
   above, not a new bug. Each of the 3 services picked up its own 10-minute
   Redis dedup key from this, which then legitimately no-ops later chaos
   scenarios until the window clears — clear it early with
-  `docker exec airra-redis redis-cli DEL airra:anomaly_dedup:<service>` if
+  `docker exec autosre-redis redis-cli DEL autosre:anomaly_dedup:<service>` if
   you don't want to wait.
 
 **Two real bugs found and fixed by actually running this (not by review):**
 
 1. **Port conflict**: `docker-compose.yml` hardcoded
-   `AIRRA_PROMETHEUS_URL: http://prometheus:9090` — not overridable via
-   `.env` despite this README instructing you to override it. AIRRA's own
+   `AUTOSRE_PROMETHEUS_URL: http://prometheus:9090` — not overridable via
+   `.env` despite this README instructing you to override it. AutoSRE's own
    bundled Prometheus has a hard `depends_on: service_healthy` gate on
    `backend`, so it can't just be skipped, and it already owns host port
    9090 — colliding with this lab's original NodePort mapping. Fixed by
-   templating the compose var (`${AIRRA_PROMETHEUS_URL:-http://prometheus:9090}`,
+   templating the compose var (`${AUTOSRE_PROMETHEUS_URL:-http://prometheus:9090}`,
    matching every other kind-lab override already in that file) and moving
    this lab's Prometheus to host port **9091** (`kind-config.yaml`).
 2. **Stale event-loop bug, different singleton**: `embed_incident_task` and

@@ -3,7 +3,7 @@
   Steady light HTTP load on the AI platform so 'api' has a real metric baseline.
 
 .DESCRIPTION
-  AIRRA's anomaly detector needs >=3 non-degenerate points in a 5-min window
+  AutoSRE's anomaly detector needs >=3 non-degenerate points in a 5-min window
   before it will score a series. Container healthchecks alone give a nearly-flat
   ~0.07 req/s baseline; this keeps 'api' request_rate lightly but genuinely
   varying so a surge (chaos.ps1 -Scenario api-traffic-surge) reads as anomalous

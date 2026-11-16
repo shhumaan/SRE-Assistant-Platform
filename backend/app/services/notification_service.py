@@ -170,7 +170,7 @@ You've been assigned to review an incident that requires your attention.
 Please acknowledge within {self._get_sla_target(priority) // 60} minutes.
 
 ---
-AIRRA - AI-Powered Incident Response
+AutoSRE - AI-Powered Incident Response
 This is an automated notification. Do not reply to this email directly.
 """
         return subject, message
@@ -299,7 +299,7 @@ This is an automated notification. Do not reply to this email directly.
                     f"[EMAIL SIMULATION] Would send email to {notification.recipient_address}\n"
                     f"Subject: {notification.subject}\n"
                     f"Admin URL: {admin_url}\n"
-                    f"To enable real emails: Set AIRRA_SMTP_ENABLED=true and configure SMTP credentials"
+                    f"To enable real emails: Set AUTOSRE_SMTP_ENABLED=true and configure SMTP credentials"
                 )
 
             return True
@@ -316,7 +316,7 @@ This is an automated notification. Do not reply to this email directly.
     ) -> bool:
         """Send Slack notification via Incoming Webhook.
 
-        Uses AIRRA_SLACK_WEBHOOK_URL from settings. If the URL is empty,
+        Uses AUTOSRE_SLACK_WEBHOOK_URL from settings. If the URL is empty,
         falls back to simulation mode (logs the payload, returns True).
         """
         import httpx
@@ -372,7 +372,7 @@ This is an automated notification. Do not reply to this email directly.
                 logger.info(
                     f"[SLACK SIMULATION] Would POST to Slack webhook for "
                     f"{notification.recipient_address} — "
-                    f"set AIRRA_SLACK_WEBHOOK_URL to enable real delivery\n"
+                    f"set AUTOSRE_SLACK_WEBHOOK_URL to enable real delivery\n"
                     f"Payload text: {slack_payload['text']}"
                 )
                 return True
@@ -439,7 +439,7 @@ This is an automated notification. Do not reply to this email directly.
             <a href="{admin_url}" class="button">View Incident →</a>
         </div>
         <div class="footer">
-            <p>AIRRA - AI-Powered Incident Response<br>
+            <p>AutoSRE - AI-Powered Incident Response<br>
             This is an automated notification.</p>
         </div>
     </div>

@@ -19,7 +19,7 @@ class TestWriteAuditLog:
         await write_audit_log(
             db=db,
             event_type=AuditEventType.ANALYSIS_COMPLETE,
-            actor="airra-bot",
+            actor="autosre-bot",
             outcome="success",
         )
         db.add.assert_called_once()
@@ -66,7 +66,7 @@ class TestWriteAuditLog:
         await write_audit_log(
             db=db,
             event_type=AuditEventType.ACTION_EXECUTE_SUCCEEDED,
-            actor="airra-bot",
+            actor="autosre-bot",
             outcome="failure",
             details={"error": "timeout"},
         )

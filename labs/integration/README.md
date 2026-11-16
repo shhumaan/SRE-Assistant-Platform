@@ -1,34 +1,34 @@
-# AIRRA ↔ AI Engineering Platform — integration harness (Phase A3)
+# AutoSRE ↔ AI Engineering Platform — integration harness (Phase A3)
 
-Drives a real fault into the *Multi Agent Intelligence Platform* stack so AIRRA
+Drives a real fault into the *Multi Agent Intelligence Platform* stack so AutoSRE
 detects it end-to-end: detect → RAG → reason → approve → (execute/verify).
 
-Design: `../../docs/superpowers/specs/2026-09-10-airra-ai-platform-integration-design.md`
+Design: `../../docs/superpowers/specs/2026-09-10-autosre-ai-platform-integration-design.md`
 
 ## Prereqs
 
-Both stacks up on the shared `airra-mesh` network (see the design doc §4):
+Both stacks up on the shared `autosre-mesh` network (see the design doc §4):
 
 ```powershell
-docker network create airra-mesh   # once
+docker network create autosre-mesh   # once
 docker compose -f ../../docker-compose.yml up -d --build
 docker compose -f "$HOME/Multi Agent Intelligence Platform/docker-compose.yml" up -d --build
 ```
 
-AIRRA `.env` needs the `kubernetes` metric profile and a reachable LLM:
+AutoSRE `.env` needs the `kubernetes` metric profile and a reachable LLM:
 
 ```
-AIRRA_PROMETHEUS_METRIC_PROFILE=kubernetes
-AIRRA_KUBERNETES_NAMESPACE=ai-platform
-AIRRA_MONITORED_SERVICES=["api","orchestrator","researcher","tool_runner","executor","verifier"]
-AIRRA_LLM_MODEL=openai/gpt-oss-20b        # a model your AIRRA_OPENAI_API_KEY (Groq) can actually list
+AUTOSRE_PROMETHEUS_METRIC_PROFILE=kubernetes
+AUTOSRE_KUBERNETES_NAMESPACE=ai-platform
+AUTOSRE_MONITORED_SERVICES=["api","orchestrator","researcher","tool_runner","executor","verifier"]
+AUTOSRE_LLM_MODEL=openai/gpt-oss-20b        # a model your AUTOSRE_OPENAI_API_KEY (Groq) can actually list
 ```
 
-Seed AIRRA's RAG store once so hypotheses have prior art:
+Seed AutoSRE's RAG store once so hypotheses have prior art:
 
 ```powershell
-docker exec airra-backend python scripts/seed_ai_platform_patterns.py
-docker exec airra-backend python scripts/seed_ai_platform_patterns.py --verify
+docker exec autosre-backend python scripts/seed_ai_platform_patterns.py
+docker exec autosre-backend python scripts/seed_ai_platform_patterns.py --verify
 ```
 
 ## Scripts
@@ -37,17 +37,17 @@ docker exec airra-backend python scripts/seed_ai_platform_patterns.py --verify
 |---|---|
 | `traffic.ps1` | Light steady `GET /health` load so `api` has a non-degenerate metric baseline. `-Forever` or `-DurationSec`. Does **not** execute the graph. |
 | `run-traffic.ps1` | Mints a real Supabase session JWT, creates a project+conversation, and loops real `POST /runs` calls so the 5 LangGraph node metrics (`orchestrator`/`researcher`/`tool_runner`/`executor`/`verifier`) actually populate. Required for `node-crash` to show anything. `-Forever` or `-DurationSec`. |
-| `chaos.ps1`   | Fault injection. `-Scenario api-traffic-surge\|node-crash\|qdrant-down`, `-Action inject\|clear\|status`. Pass `-AirraApiKey` (or set `$env:AIRRA_API_KEY`) for the incident list in `-Action status`. |
-| `benchmark-run.ps1` | End-to-end resume-metrics run: sends 5 real, uniquely-nonced tasks, injects a `node-crash` on `orchestrator` (the unconditional graph entrypoint -- see note below) after task 2, holds it live through task 5 plus a 30s buffer so a full monitor cycle sees it, then drives AIRRA through detect -> analyze -> approve -> execute and writes both sides' metrics to `results/<timestamp>-benchmark.{json,md}`. `-FailNode` to target a different node. |
+| `chaos.ps1`   | Fault injection. `-Scenario api-traffic-surge\|node-crash\|qdrant-down`, `-Action inject\|clear\|status`. Pass `-AutoSREApiKey` (or set `$env:AUTOSRE_API_KEY`) for the incident list in `-Action status`. |
+| `benchmark-run.ps1` | End-to-end resume-metrics run: sends 5 real, uniquely-nonced tasks, injects a `node-crash` on `orchestrator` (the unconditional graph entrypoint -- see note below) after task 2, holds it live through task 5 plus a 30s buffer so a full monitor cycle sees it, then drives AutoSRE through detect -> analyze -> approve -> execute and writes both sides' metrics to `results/<timestamp>-benchmark.{json,md}`. `-FailNode` to target a different node. |
 
 **Why `orchestrator` and not `researcher`/`executor`/`verifier` for the benchmark:** those three are only visited when the orchestrator's own LLM call decides a query needs them. Well-formed, directly-answerable Q&A prompts (the benchmark's realistic task list) can silently route around a crashed `researcher` and succeed anyway -- confirmed live 2026-09-12, where the same crashed node let 2 of 3 "during-failure" tasks through untouched. Generic filler text (`run-traffic.ps1`'s default) reliably triggers research and doesn't have this problem, but isn't representative of real tasks. `orchestrator` is the first node on every run regardless of routing, so it's the only deterministic target for a benchmark that also wants realistic prompts.
 
-**Remediation availability varies by hypothesis category:** AIRRA's `action_selector` maps to Kubernetes executors (restart pod, scale, drain node) -- the AI platform runs in plain Docker Compose in this phase (no k8s executor yet, that's Phase C), so whether an incident's top-ranked hypothesis category has a mapped action is not guaranteed. Observed both outcomes live on `orchestrator` crashes with near-identical anomaly signals and top confidence (0.693): one run produced zero actions (analysis-only), the next produced a full approve -> execute -> `succeeded` cycle. `benchmark-run.ps1` handles both gracefully -- it only attempts approve/execute when `incident.actions` is non-empty.
+**Remediation availability varies by hypothesis category:** AutoSRE's `action_selector` maps to Kubernetes executors (restart pod, scale, drain node) -- the AI platform runs in plain Docker Compose in this phase (no k8s executor yet, that's Phase C), so whether an incident's top-ranked hypothesis category has a mapped action is not guaranteed. Observed both outcomes live on `orchestrator` crashes with near-identical anomaly signals and top confidence (0.693): one run produced zero actions (analysis-only), the next produced a full approve -> execute -> `succeeded` cycle. `benchmark-run.ps1` handles both gracefully -- it only attempts approve/execute when `incident.actions` is non-empty.
 
 ### Scenarios
 
 - **`api-traffic-surge`** (reliable): floods `:8010/health`, spikes `api`
-  `request_rate` ~300× baseline. AIRRA's 60 s monitor opens a `critical`
+  `request_rate` ~300× baseline. AutoSRE's 60 s monitor opens a `critical`
   incident on `api`. This is the demo path.
 - **`node-crash`**: sets `CHAOS_FAIL_NODE=<node>` on the platform backend so one
   LangGraph node 500s on every run. Needs run traffic to show (see limitation 2).
@@ -67,13 +67,13 @@ docker exec airra-backend python scripts/seed_ai_platform_patterns.py --verify
 ./chaos.ps1 -Scenario api-traffic-surge -Action status
 
 # 2. (optional) clear the 10-min per-service dedup if you just ran one:
-docker exec airra-redis redis-cli DEL airra:anomaly_dedup:api
+docker exec autosre-redis redis-cli DEL autosre:anomaly_dedup:api
 
 # 3. surge
 ./chaos.ps1 -Scenario api-traffic-surge -DurationSec 200
 
-# 4. within ~1 min AIRRA opens an incident. Trigger analysis, then approve:
-$k = (Select-String ../../.env '^AIRRA_API_KEY=(.+)$').Matches.Groups[1].Value
+# 4. within ~1 min AutoSRE opens an incident. Trigger analysis, then approve:
+$k = (Select-String ../../.env '^AUTOSRE_API_KEY=(.+)$').Matches.Groups[1].Value
 $id = (curl -s -H "X-API-Key: $k" "http://localhost:8000/api/v1/incidents?page=1" | ConvertFrom-Json).data[0].id
 curl -s -X POST -H "X-API-Key: $k" "http://localhost:8000/api/v1/incidents/$id/analyze"
 # ...poll until status = pending_approval, 4 hypotheses, one recommended action...
@@ -96,7 +96,7 @@ curl -s -X POST -H "X-API-Key: $k" -H "Content-Type: application/json" -d '{"app
    (Supabase-hosted). They land in Phase C (kind).
 4. **Baseline pollution**: back-to-back surges raise the EWMA baseline; give it
    ~6 quiet minutes between runs or detection confidence dips under the 0.75 gate.
-5. **`APPROVED → EXECUTING → RESOLVED`** is an AIRRA Beat timer (~30 min) / real
+5. **`APPROVED → EXECUTING → RESOLVED`** is an AutoSRE Beat timer (~30 min) / real
    k8s executor, not driven by this harness.
 
 ## Cascade + correlation (Phase A4)
@@ -144,7 +144,7 @@ cycle always waits; it binds the semaphore to cycle 1's loop, then every
 later cycle raises `RuntimeError: ... bound to a different event loop` —
 inside `async with`, before `_check_service`'s own try/except, swallowed
 silently by `asyncio.gather(..., return_exceptions=True)`. Net effect: the
-last service in `AIRRA_MONITORED_SERVICES` (`verifier`) got checked exactly
+last service in `AUTOSRE_MONITORED_SERVICES` (`verifier`) got checked exactly
 once, ever, with zero error trace. Fixed in
 `backend/app/worker/async_run.py` by resetting the `AnomalyMonitor`
 singleton per task, same pattern already used there for the Prometheus/Redis

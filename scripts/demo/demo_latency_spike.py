@@ -3,7 +3,7 @@
 Latency Spike Scenario Demo.
 
 Demonstrates a database performance issue causing cascading latency.
-Perfect for showing AIRRA's dependency analysis and query optimization insights.
+Perfect for showing AutoSRE's dependency analysis and query optimization insights.
 """
 import asyncio
 import sys
@@ -55,7 +55,7 @@ for every request. With 10M transaction records, this takes 7+ seconds per query
 
 The connection pool is exhausted because every query holds a connection for 7+ seconds.
 
-## What AIRRA Will Do
+## What AutoSRE Will Do
 1. **Detect** the latency spike and correlate with database metrics
 2. **Identify** the database as the bottleneck (not app code)
 3. **Recommend** immediate actions: add missing index, tune connection pool, rollback
@@ -63,7 +63,7 @@ The connection pool is exhausted because every query holds a connection for 7+ s
 
 ---
 
-**Press Enter to watch AIRRA diagnose this tricky performance issue...**
+**Press Enter to watch AutoSRE diagnose this tricky performance issue...**
 """
 
 
@@ -85,11 +85,11 @@ async def main():
     console.print()
     console.print(Panel.fit(
         "[bold cyan]📚 Learning Points[/bold cyan]\n\n"
-        "1. **Dependency analysis**: AIRRA traced the problem to the database layer, not app code\n"
+        "1. **Dependency analysis**: AutoSRE traced the problem to the database layer, not app code\n"
         "2. **Deployment correlation**: The issue started exactly when v2.4.0 was deployed\n"
         "3. **Cascading effects**: Slow queries → pool exhaustion → traffic drop\n"
         "4. **Multi-layer metrics**: App latency + DB query time + connection pool all told the story\n\n"
-        "[dim]This scenario demonstrates AIRRA's ability to diagnose performance issues "
+        "[dim]This scenario demonstrates AutoSRE's ability to diagnose performance issues "
         "that span multiple system layers.[/dim]",
         border_style="cyan",
     ))

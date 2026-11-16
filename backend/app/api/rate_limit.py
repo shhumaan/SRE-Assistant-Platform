@@ -137,7 +137,7 @@ class RateLimiter:
     def _get_client_ip(self, request: Request) -> str:
         # Only trust X-Forwarded-For when explicitly enabled via config.
         # Default is False — use the direct TCP connection IP (request.client.host).
-        # Enable only when AIRRA is running behind a trusted reverse proxy that
+        # Enable only when AutoSRE is running behind a trusted reverse proxy that
         # strips/validates the header before forwarding (nginx/Envoy trusted-proxy).
         if settings.rate_limit_trust_x_forwarded_for:
             forwarded = request.headers.get("X-Forwarded-For")

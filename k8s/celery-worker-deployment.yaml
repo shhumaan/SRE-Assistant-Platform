@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: airra-celery-worker
-  namespace: airra
+  name: autosre-celery-worker
+  namespace: autosre
   labels:
-    app: airra-celery-worker
+    app: autosre-celery-worker
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: airra-celery-worker
+      app: autosre-celery-worker
   template:
     metadata:
       labels:
-        app: airra-celery-worker
+        app: autosre-celery-worker
     spec:
       containers:
         - name: celery-worker
-          image: ghcr.io/YOUR_ORG/airra-backend:latest
+          image: ghcr.io/YOUR_ORG/autosre-backend:latest
           imagePullPolicy: Always
           command:
             - celery
@@ -30,9 +30,9 @@ spec:
             - celery,analysis
           envFrom:
             - configMapRef:
-                name: airra-config
+                name: autosre-config
             - secretRef:
-                name: airra-secrets
+                name: autosre-secrets
           livenessProbe:
             exec:
               command:

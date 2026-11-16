@@ -405,7 +405,7 @@ class LearningEngine:
         Cardinality note: the SELECT here is intentionally unbounded.
         Each pattern row represents one unique "{service}:{category}" pair
         (e.g. "payment-service:memory_leak"). With ~10 services × ~10
-        categories in AIRRA's domain, the ceiling is ~100 rows — safely
+        categories in AutoSRE's domain, the ceiling is ~100 rows — safely
         held in memory. If the pattern space grows significantly, add a
         LIMIT + LRU eviction policy before shipping this at larger scale.
         """

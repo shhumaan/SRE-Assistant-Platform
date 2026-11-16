@@ -1,6 +1,6 @@
-# AIRRA Frontend
+# AutoSRE Frontend
 
-Next.js 14 web interface for the AIRRA incident management platform.
+Next.js 14 web interface for the AutoSRE incident management platform.
 
 ## Tech Stack
 

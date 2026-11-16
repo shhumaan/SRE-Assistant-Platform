@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Seed AIRRA's RAG store with resolved incidents for the AI Engineering Platform.
+Seed AutoSRE's RAG store with resolved incidents for the AI Engineering Platform.
 
-Phase A3 of docs/superpowers/specs/2026-09-10-airra-ai-platform-integration-design.md.
+Phase A3 of docs/superpowers/specs/2026-09-10-autosre-ai-platform-integration-design.md.
 
-AIRRA's analysis task retrieves prior art by vector-searching RESOLVED incidents
+AutoSRE's analysis task retrieves prior art by vector-searching RESOLVED incidents
 that have a joined postmortem and a non-null embedding (see
 backend/app/worker/tasks/analysis.py). With none for the ai-platform services,
 the first integrated incident's hypothesis has nothing to anchor on. This inserts
@@ -12,9 +12,9 @@ the first integrated incident's hypothesis has nothing to anchor on. This insert
 config/service_dependencies.yaml.
 
 Run inside the backend container (has DB creds + the embedding model):
-    docker exec -it airra-backend python scripts/seed_ai_platform_patterns.py
-    docker exec -it airra-backend python scripts/seed_ai_platform_patterns.py --verify
-    docker exec -it airra-backend python scripts/seed_ai_platform_patterns.py --purge
+    docker exec -it autosre-backend python scripts/seed_ai_platform_patterns.py
+    docker exec -it autosre-backend python scripts/seed_ai_platform_patterns.py --verify
+    docker exec -it autosre-backend python scripts/seed_ai_platform_patterns.py --purge
 """
 import argparse
 import asyncio

@@ -1,30 +1,30 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: airra-frontend
-  namespace: airra
+  name: autosre-frontend
+  namespace: autosre
   labels:
-    app: airra-frontend
+    app: autosre-frontend
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: airra-frontend
+      app: autosre-frontend
   template:
     metadata:
       labels:
-        app: airra-frontend
+        app: autosre-frontend
     spec:
       containers:
         - name: frontend
-          image: ghcr.io/YOUR_ORG/airra-frontend:latest
+          image: ghcr.io/YOUR_ORG/autosre-frontend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
           env:
             # Points to the in-cluster backend Service
             - name: NEXT_PUBLIC_API_URL
-              value: "http://airra-backend.airra.svc.cluster.local"
+              value: "http://autosre-backend.autosre.svc.cluster.local"
           readinessProbe:
             httpGet:
               path: /

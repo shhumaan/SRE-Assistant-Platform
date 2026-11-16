@@ -86,8 +86,8 @@ class RunbookRegistry:
         possible_paths = [
             "config/runbooks.yaml",
             "config/runbooks.json",
-            "/etc/airra/runbooks.yaml",
-            os.getenv("AIRRA_RUNBOOKS_CONFIG", ""),
+            "/etc/autosre/runbooks.yaml",
+            os.getenv("AUTOSRE_RUNBOOKS_CONFIG", ""),
         ]
 
         for path in possible_paths:

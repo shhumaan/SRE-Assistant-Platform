@@ -2,7 +2,7 @@
 
 Celery workers are synchronous processes, so each task body calls
 ``asyncio.run(...)`` — which creates a fresh event loop and closes it when the
-coroutine returns. AIRRA's async clients are module-level singletons:
+coroutine returns. AutoSRE's async clients are module-level singletons:
 
 * ``app.services.prometheus_client._prometheus_client`` — an ``httpx.AsyncClient``
 * ``app.core.redis._pool`` — a ``redis.asyncio`` connection pool

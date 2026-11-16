@@ -275,7 +275,7 @@ class TestRunbookRegistryFindDefaultConfig:
     def test_returns_env_var_path_if_exists(self, tmp_path, monkeypatch):
         config_file = tmp_path / "runbooks.yaml"
         config_file.write_text("")
-        monkeypatch.setenv("AIRRA_RUNBOOKS_CONFIG", str(config_file))
+        monkeypatch.setenv("AUTOSRE_RUNBOOKS_CONFIG", str(config_file))
         registry = RunbookRegistry.__new__(RunbookRegistry)
         registry.config_path = "dummy"
         result = registry._find_default_config()

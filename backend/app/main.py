@@ -1,5 +1,5 @@
 """
-AIRRA FastAPI Application.
+AutoSRE FastAPI Application.
 
 Senior Engineering Note:
 - Lifespan context for startup/shutdown
@@ -287,7 +287,7 @@ async def _manage_demo_incidents() -> None:
 
             # Step 3: Create new simulation incidents if needed (keep 3-5 active).
             # I3 fix: count ALL non-resolved incidents across all detection sources
-            # (quick_incident_ui + ai_generator + airra_monitor) so we don't create
+            # (quick_incident_ui + ai_generator + autosre_monitor) so we don't create
             # extra static scenarios when AI-generated incidents are already present.
             from sqlalchemy import func as sqla_func
             active_count_result = await db.execute(
@@ -352,17 +352,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[Any, None]:
     This replaces the deprecated @app.on_event decorators.
     """
     # Startup
-    logger.info("Starting AIRRA Backend API", extra={"version": settings.app_version})
+    logger.info("Starting AutoSRE Backend API", extra={"version": settings.app_version})
 
     # OpenTelemetry distributed tracing (before any DB/Redis/LLM calls)
     if settings.otel_enabled:
         from app.core.telemetry import setup_telemetry
-        setup_telemetry(service_name="airra-backend", endpoint=settings.otel_endpoint)
+        setup_telemetry(service_name="autosre-backend", endpoint=settings.otel_endpoint)
 
     # Validate critical configuration
     if not settings.api_key.get_secret_value():
         error_msg = (
-            "AIRRA_API_KEY must be set in environment variables. "
+            "AUTOSRE_API_KEY must be set in environment variables. "
             "For development, use a test key like 'dev-test-key-12345'. "
             "For production, use a strong random key."
         )
@@ -394,12 +394,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[Any, None]:
         logger.info("Development mode: Managing static demo incidents...")
         await _manage_demo_incidents()
 
-    logger.info("AIRRA Backend started successfully")
+    logger.info("AutoSRE Backend started successfully")
 
     yield
 
     # Shutdown
-    logger.info("Shutting down AIRRA Backend...")
+    logger.info("Shutting down AutoSRE Backend...")
 
     # Close shared Redis connection pool (covers LLM cache, rate limiter, analytics, anomaly dedup)
     from app.core.redis import close_redis
@@ -410,14 +410,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[Any, None]:
     await close_prometheus_client()
 
     await close_db()
-    logger.info("AIRRA Backend shutdown complete")
+    logger.info("AutoSRE Backend shutdown complete")
 
 
 # Create FastAPI application
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="Autonomous Incident Response & Reliability Agent",
+    description="Signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration.",
     docs_url="/docs" if settings.debug else None,
     redoc_url="/redoc" if settings.debug else None,
     lifespan=lifespan,

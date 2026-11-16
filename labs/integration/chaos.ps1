@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Failure injection for the AIRRA <-> AI Engineering Platform integration (Phase A3).
+  Failure injection for the AutoSRE <-> AI Engineering Platform integration (Phase A3).
 
 .DESCRIPTION
-  Injects a fault into the running AI platform stack so AIRRA's anomaly monitor
+  Injects a fault into the running AI platform stack so AutoSRE's anomaly monitor
   (60s Celery-beat cycle, 'kubernetes' metric profile, namespace ai-platform)
   detects it and opens an incident.
 
@@ -60,8 +60,8 @@ param(
     [string]$PlatformCompose = "$HOME\Multi Agent Intelligence Platform\docker-compose.yml",
     [string]$PlatformUrl = 'http://localhost:8010',
     [string]$PrometheusUrl = 'http://localhost:9090',
-    [string]$AirraUrl = 'http://localhost:8000',
-    [string]$AirraApiKey = $env:AIRRA_API_KEY,
+    [string]$AutoSREUrl = 'http://localhost:8000',
+    [string]$AutoSREApiKey = $env:AUTOSRE_API_KEY,
     [string]$MockLlmUrl = 'http://localhost:4001'
 )
 
@@ -99,15 +99,15 @@ function Invoke-ApiTrafficSurge {
     Write-Host "Sent $sent requests ($errs failed) in $([math]::Round($sw.Elapsed.TotalSeconds,1))s."
     $after = Get-ApiRequestRate
     if ($null -ne $after) { Write-Host "api request_rate after: $([math]::Round($after,4)) req/s" }
-    Write-Host "AIRRA's anomaly monitor runs every 60s - watch for an incident on 'api':"
+    Write-Host "AutoSRE's anomaly monitor runs every 60s - watch for an incident on 'api':"
     Write-Host "  ./chaos.ps1 -Scenario api-traffic-surge -Action status   # or:"
-    Write-Host "  curl -s -H `"X-API-Key: `$env:AIRRA_API_KEY`" $AirraUrl/api/v1/incidents?page=1"
+    Write-Host "  curl -s -H `"X-API-Key: `$env:AUTOSRE_API_KEY`" $AutoSREUrl/api/v1/incidents?page=1"
 }
 
 function Get-RecentIncidents {
-    if (-not $AirraApiKey) { Write-Host "(set `$env:AIRRA_API_KEY to list incidents)"; return }
+    if (-not $AutoSREApiKey) { Write-Host "(set `$env:AUTOSRE_API_KEY to list incidents)"; return }
     try {
-        $r = Invoke-RestMethod "$AirraUrl/api/v1/incidents?page=1" -Headers @{ 'X-API-Key' = $AirraApiKey } -TimeoutSec 5
+        $r = Invoke-RestMethod "$AutoSREUrl/api/v1/incidents?page=1" -Headers @{ 'X-API-Key' = $AutoSREApiKey } -TimeoutSec 5
         $items = if ($r.data) { $r.data } elseif ($r.items) { $r.items } else { $r }
         $items | Select-Object -First 6 | ForEach-Object {
             Write-Host ("  {0}  {1,-16} {2,-14} {3}" -f $_.id.Substring(0,8), $_.status, $_.affected_service, $_.title)
@@ -163,12 +163,12 @@ function Set-GroqBaseUrl([string]$value) {
 switch ("$Scenario/$Action") {
 
     'api-traffic-surge/inject' { Invoke-ApiTrafficSurge }
-    'api-traffic-surge/clear'  { Write-Host "Nothing to clear - the surge is transient. Incident (if any) stays until you resolve it in AIRRA." }
+    'api-traffic-surge/clear'  { Write-Host "Nothing to clear - the surge is transient. Incident (if any) stays until you resolve it in AutoSRE." }
     'api-traffic-surge/status' {
         $rate = Get-ApiRequestRate
         if ($null -eq $rate) { Write-Host "api request_rate: no data (is the ai-platform scrape target up?)" }
         else { Write-Host "api request_rate now: $([math]::Round($rate,4)) req/s  (baseline is ~0.05-0.1)" }
-        Write-Host "recent AIRRA incidents:"
+        Write-Host "recent AutoSRE incidents:"
         Get-RecentIncidents
     }
 

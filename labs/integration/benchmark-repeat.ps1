@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Runs benchmark-run.ps1 N times against the AI Engineering Platform (via
-  airra-mesh), resets state between runs, and aggregates MTTD/analysis/MTTR
+  autosre-mesh), resets state between runs, and aggregates MTTD/analysis/MTTR
   into a Stage/Time table -- the platform-originated-fault counterpart to
   labs/kubernetes/benchmark-repeat.ps1.
 #>
@@ -48,7 +48,7 @@ for ($i = 1; $i -le $Runs; $i++) {
     if (-not $newFile) { Write-Warning "  run $i produced no output file, skipping"; continue }
     $record = Get-Content $newFile.FullName -Raw | ConvertFrom-Json
     $runRecords += $record
-    Write-Host "  success=$($record.success) failure_stage=$($record.failure_stage) mttd=$($record.airra.mttd_seconds)s analysis=$($record.airra.analysis_seconds)s mttr=$($record.airra.mttr_seconds_inject_to_execute)s remediation_available=$($record.airra.remediation_available)"
+    Write-Host "  success=$($record.success) failure_stage=$($record.failure_stage) mttd=$($record.autosre.mttd_seconds)s analysis=$($record.autosre.analysis_seconds)s mttr=$($record.autosre.mttr_seconds_inject_to_execute)s remediation_available=$($record.autosre.remediation_available)"
 
     if ($i -lt $Runs) {
         Write-Host "  cooling down ${QuietSec}s before next run (clears the detector's 5-min baseline window)..."
@@ -58,14 +58,14 @@ for ($i = 1; $i -le $Runs; $i++) {
 
 $successful = $runRecords | Where-Object success
 $successRate = if ($runRecords.Count -gt 0) { [math]::Round($successful.Count / $runRecords.Count, 2) } else { 0 }
-$withRemediation = $successful | Where-Object { $_.airra.remediation_available }
+$withRemediation = $successful | Where-Object { $_.autosre.remediation_available }
 $remediationRate = if ($successful.Count -gt 0) { [math]::Round($withRemediation.Count / $successful.Count, 2) } else { 0 }
 
 $stats = [ordered]@{
-    mttd_seconds      = Get-Stats -values ($successful | ForEach-Object { $_.airra.mttd_seconds })
-    analysis_seconds  = Get-Stats -values ($successful | ForEach-Object { $_.airra.analysis_seconds })
-    mttr_seconds      = Get-Stats -values ($withRemediation | ForEach-Object { $_.airra.mttr_seconds_inject_to_execute })
-    top_confidence    = Get-Stats -values ($successful | ForEach-Object { $_.airra.top_confidence })
+    mttd_seconds      = Get-Stats -values ($successful | ForEach-Object { $_.autosre.mttd_seconds })
+    analysis_seconds  = Get-Stats -values ($successful | ForEach-Object { $_.autosre.analysis_seconds })
+    mttr_seconds      = Get-Stats -values ($withRemediation | ForEach-Object { $_.autosre.mttr_seconds_inject_to_execute })
+    top_confidence    = Get-Stats -values ($successful | ForEach-Object { $_.autosre.top_confidence })
     task_success_rate = Get-Stats -values ($runRecords | ForEach-Object { $_.task_success_rate })
 }
 
@@ -85,14 +85,14 @@ $jsonPath = Join-Path $OutDir "$stamp-repeat-summary.json"
 
 $mdPath = Join-Path $OutDir "$stamp-repeat-summary.md"
 @"
-# AIRRA <-> AI Engineering Platform benchmark (repeated) - $stamp
+# AutoSRE <-> AI Engineering Platform benchmark (repeated) - $stamp
 
-Platform-originated fault (node-crash on ``orchestrator``) chased through AIRRA's
-full detect -> analyze -> approve -> execute pipeline over airra-mesh,
+Platform-originated fault (node-crash on ``orchestrator``) chased through AutoSRE's
+full detect -> analyze -> approve -> execute pipeline over autosre-mesh,
 $($runRecords.Count) runs, $($successful.Count) successful ($($successRate * 100)%).
 Failure stages: $(if ($summary.failure_stages) { ($summary.failure_stages | ForEach-Object { "$($_.stage) x$($_.count)" }) -join ', ' } else { 'none' }).
 Remediation action generated in $($withRemediation.Count)/$($successful.Count)
-successful runs ($($remediationRate * 100)%) -- AIRRA's k8s-backed
+successful runs ($($remediationRate * 100)%) -- AutoSRE's k8s-backed
 action_selector doesn't always produce an action for a Docker-Compose-only
 service, depending on which hypothesis the LLM ranks top; MTTR is only
 meaningful over the runs where one existed. Stage stats below are computed
@@ -110,7 +110,7 @@ over successful runs only.
 
 | Run | Success | Failure stage | MTTD | Analysis | MTTR | Top confidence | Remediation available | Task success rate |
 |---|---|---|---|---|---|---|---|---|
-$(($runRecords | ForEach-Object { "| $($_.run_at) | $($_.success) | $($_.failure_stage) | $($_.airra.mttd_seconds) | $($_.airra.analysis_seconds) | $($_.airra.mttr_seconds_inject_to_execute) | $($_.airra.top_confidence) | $($_.airra.remediation_available) | $($_.task_success_rate) |" }) -join "`n")
+$(($runRecords | ForEach-Object { "| $($_.run_at) | $($_.success) | $($_.failure_stage) | $($_.autosre.mttd_seconds) | $($_.autosre.analysis_seconds) | $($_.autosre.mttr_seconds_inject_to_execute) | $($_.autosre.top_confidence) | $($_.autosre.remediation_available) | $($_.task_success_rate) |" }) -join "`n")
 "@ | Set-Content -Encoding utf8 $mdPath
 
 Write-Host "`nWrote $jsonPath"

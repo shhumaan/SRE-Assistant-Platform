@@ -118,7 +118,7 @@ class TestDependencyGraphInit:
         config_file = tmp_path / "custom_deps.yaml"
         # File must exist for the env-var branch to be selected
         config_file.write_text("services: {}")
-        monkeypatch.setenv("AIRRA_DEPENDENCY_CONFIG", str(config_file))
+        monkeypatch.setenv("AUTOSRE_DEPENDENCY_CONFIG", str(config_file))
         # Also ensure the other default paths do NOT exist
         with patch("os.path.exists", side_effect=lambda p: p == str(config_file)):
             graph = DependencyGraph.__new__(DependencyGraph)

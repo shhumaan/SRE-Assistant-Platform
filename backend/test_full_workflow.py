@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Complete AIRRA Workflow Test
+Complete AutoSRE Workflow Test
 
 Demonstrates:
 1. Creating an incident

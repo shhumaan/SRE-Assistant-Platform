@@ -1,1 +1,1 @@
-"""AIRRA Backend Test Suite."""
+"""AutoSRE Backend Test Suite."""

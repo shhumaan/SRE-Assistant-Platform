@@ -42,9 +42,9 @@ param(
     # signup/login works against the real hosted Supabase project with no
     # separate mailbox to manage. ponytail: one shared test user is enough
     # for a traffic generator; add per-run users only if runs need isolation.
-    [string]$Email = 'anshuman.aroraak+airra-traffic@gmail.com',
+    [string]$Email = 'anshuman.aroraak+autosre-traffic@gmail.com',
     [string]$Password = 'hunter2-hunter2',
-    [string]$ProjectName = 'airra-traffic-gen'
+    [string]$ProjectName = 'autosre-traffic-gen'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -121,7 +121,7 @@ $n = 0; $ok = 0; $failed = 0
 while ($Forever -or $sw.Elapsed.TotalSeconds -lt $DurationSec) {
     Assert-TokenFresh
     $n++
-    $input = "AIRRA traffic-gen run $(Get-Date -Format o) #$n"
+    $input = "AutoSRE traffic-gen run $(Get-Date -Format o) #$n"
     try {
         $null = Invoke-RestMethod "$PlatformUrl/conversations/$($conversation.id)/runs" -Method Post `
             -Headers (Get-AuthHeaders) -ContentType 'application/json' -TimeoutSec 60 `

@@ -16,7 +16,7 @@
     { "type": "panel", "id": "stat", "name": "Stat", "version": "" }
   ],
   "annotations": { "list": [] },
-  "description": "AIRRA — Autonomous Incident Response & Reliability Agent. Monitors demo service health, AI analysis pipeline, and learning engine.",
+  "description": "AutoSRE — signals autonomic remediation, automated diagnostic sweeps, and runbook orchestration. Monitors demo service health, AI analysis pipeline, and learning engine.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -48,7 +48,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "airra_demo_request_rate",
+          "expr": "autosre_demo_request_rate",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -80,7 +80,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "airra_demo_error_rate",
+          "expr": "autosre_demo_error_rate",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -113,7 +113,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "airra_demo_latency_p95",
+          "expr": "autosre_demo_latency_p95",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -148,7 +148,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "airra_demo_cpu_usage",
+          "expr": "autosre_demo_cpu_usage",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -181,7 +181,7 @@
       "targets": [
         {
           "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-          "expr": "airra_demo_memory_bytes",
+          "expr": "autosre_demo_memory_bytes",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -324,7 +324,7 @@
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 },
       "id": 102,
-      "title": "AIRRA API",
+      "title": "AutoSRE API",
       "type": "row"
     },
 
@@ -412,12 +412,12 @@
   ],
   "refresh": "10s",
   "schemaVersion": 38,
-  "tags": ["airra", "sre", "ai"],
+  "tags": ["autosre", "sre", "ai"],
   "templating": { "list": [] },
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "AIRRA Overview",
-  "uid": "airra-overview",
+  "title": "AutoSRE Overview",
+  "uid": "autosre-overview",
   "version": 1
 }

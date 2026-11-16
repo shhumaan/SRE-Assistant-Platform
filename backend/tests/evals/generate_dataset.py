@@ -1,5 +1,5 @@
 """
-Deterministically generate the AIRRA eval incident corpus.
+Deterministically generate the AutoSRE eval incident corpus.
 
     python -m tests.evals.generate_dataset                 # default 240 incidents
     python -m tests.evals.generate_dataset --count 300 --seed 7

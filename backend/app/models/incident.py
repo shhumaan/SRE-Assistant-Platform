@@ -130,7 +130,7 @@ class Incident(Base, TimestampMixin):
     # Values:
     #   1.0 = human-validated (postmortem with confirmed actual_root_cause)
     #   0.7 = human-approved (action was approved by a human operator)
-    #   0.4 = auto-detected (airra_monitor / quick_incident_ui) — default
+    #   0.4 = auto-detected (autosre_monitor / quick_incident_ui) — default
     #   0.2 = ai_generator (fictional scenarios, excluded from RAG but scored)
     trust_score: Mapped[float] = mapped_column(
         Numeric(precision=3, scale=2),

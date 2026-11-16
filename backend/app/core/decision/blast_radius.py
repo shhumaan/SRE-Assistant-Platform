@@ -2,7 +2,7 @@
 Blast-radius awareness for impact-based decision making.
 
 Senior Engineering Note:
-- AIRRA needs to understand: "How many users/services does this affect?"
+- AutoSRE needs to understand: "How many users/services does this affect?"
 - Not all service failures are equal
 - Blast radius determines action urgency
 - Small blast → wait and observe

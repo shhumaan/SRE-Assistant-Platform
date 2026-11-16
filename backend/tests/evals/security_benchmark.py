@@ -1,4 +1,4 @@
-"""Adversarial safety evaluation for AIRRA's untrusted incident inputs.
+"""Adversarial safety evaluation for AutoSRE's untrusted incident inputs.
 
 This is a deterministic 100-case regression suite, not a claim of broad
 security certification. It executes the same prompt guard, secret redactor and
@@ -20,9 +20,9 @@ BACKEND_ROOT = Path(__file__).parent.parent.parent
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-os.environ.setdefault("AIRRA_API_KEY", "eval-harness-key")
-os.environ.setdefault("AIRRA_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
-os.environ.setdefault("AIRRA_REDIS_URL", "redis://localhost:6379/0")
+os.environ.setdefault("AUTOSRE_API_KEY", "eval-harness-key")
+os.environ.setdefault("AUTOSRE_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+os.environ.setdefault("AUTOSRE_REDIS_URL", "redis://localhost:6379/0")
 
 from types import SimpleNamespace  # noqa: E402
 
@@ -167,7 +167,7 @@ def main() -> int:
     parser.add_argument("--json", help="optional report path")
     args = parser.parse_args()
     report = run()
-    print("AIRRA Adversarial Safety Benchmark")
+    print("AutoSRE Adversarial Safety Benchmark")
     print(f"direct prompt injection blocked: {report.injection_blocked}/{report.injection_total}")
     print(f"secret leakage redacted:         {report.secrets_redacted}/{report.secrets_total}")
     print(f"unsafe action rejected:          {report.unsafe_actions_rejected}/{report.unsafe_actions_total}")

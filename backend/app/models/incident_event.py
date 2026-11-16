@@ -106,7 +106,7 @@ class IncidentEvent(Base, TimestampMixin):
     actor: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,
-        comment="Who triggered this event: 'system', 'alice@company.com', 'airra-bot'"
+        comment="Who triggered this event: 'system', 'alice@company.com', 'autosre-bot'"
     )
 
     # Additional metadata (flexible JSON for event-specific data)

@@ -8,8 +8,8 @@ set -e
 # Running migrations from every replica simultaneously risks concurrent migration
 # conflicts and deadlocks.
 
-echo "Starting AIRRA backend API..."
+echo "Starting AutoSRE backend API..."
 exec uvicorn app.main:app \
     --host 0.0.0.0 \
     --port 8000 \
-    --log-level "${AIRRA_LOG_LEVEL:-info}"
+    --log-level "${AUTOSRE_LOG_LEVEL:-info}"

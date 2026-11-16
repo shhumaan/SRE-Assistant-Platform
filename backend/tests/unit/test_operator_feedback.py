@@ -19,7 +19,7 @@ def _make_feedback(
     incident_id: str = "inc-001",
     category: str = "memory_leak",
     correct_category: str | None = None,
-    airra_action: ActionType | None = None,
+    autosre_action: ActionType | None = None,
     correct_action: ActionType | None = None,
     incident_resolved: bool = True,
     time_to_res: float | None = 90.0,
@@ -33,14 +33,14 @@ def _make_feedback(
         operator_name="alice",
         feedback_type=feedback_type,
         feedback_text="Looks correct.",
-        airra_hypothesis_category=category,
-        airra_hypothesis_description="Memory leak in cache",
-        airra_confidence=0.85,
-        airra_action_type=airra_action,
+        autosre_hypothesis_category=category,
+        autosre_hypothesis_description="Memory leak in cache",
+        autosre_confidence=0.85,
+        autosre_action_type=autosre_action,
         correct_hypothesis_category=correct_category,
         correct_action_type=correct_action,
         incident_resolved=incident_resolved,
-        resolution_method="airra_action",
+        resolution_method="autosre_action",
         time_to_resolution_seconds=time_to_res,
         tags=tags,
     )
@@ -101,13 +101,13 @@ class TestRecordFeedback:
         data = json.loads(storage.read_text().strip())
         assert data["feedback_type"] == "action_successful"
 
-    def test_airra_action_type_serialized(self, tmp_path):
+    def test_autosre_action_type_serialized(self, tmp_path):
         storage = tmp_path / "feedback.jsonl"
         collector = OperatorFeedbackCollector(storage_path=str(storage))
-        fb = _make_feedback(airra_action=ActionType.RESTART_POD)
+        fb = _make_feedback(autosre_action=ActionType.RESTART_POD)
         collector.record_feedback(fb)
         data = json.loads(storage.read_text().strip())
-        assert data["airra_action_type"] == "restart_pod"
+        assert data["autosre_action_type"] == "restart_pod"
 
     def test_correct_action_type_serialized(self, tmp_path):
         storage = tmp_path / "feedback.jsonl"
@@ -146,12 +146,12 @@ class TestLoadAllFeedback:
         storage = tmp_path / "feedback.jsonl"
         collector = OperatorFeedbackCollector(storage_path=str(storage))
         fb = _make_feedback(
-            airra_action=ActionType.ROLLBACK_DEPLOYMENT,
+            autosre_action=ActionType.ROLLBACK_DEPLOYMENT,
             correct_action=ActionType.SCALE_DOWN,
         )
         collector.record_feedback(fb)
         loaded = collector.load_all_feedback()
-        assert loaded[0].airra_action_type == ActionType.ROLLBACK_DEPLOYMENT
+        assert loaded[0].autosre_action_type == ActionType.ROLLBACK_DEPLOYMENT
         assert loaded[0].correct_action_type == ActionType.SCALE_DOWN
 
     def test_missing_file_returns_empty_list(self, tmp_path):
@@ -228,7 +228,7 @@ class TestCalculateAccuracyMetrics:
     def test_common_mistakes_identified(self, tmp_path):
         storage = tmp_path / "feedback.jsonl"
         collector = OperatorFeedbackCollector(storage_path=str(storage))
-        # 3 times airra says memory_leak but it's cpu_spike
+        # 3 times autosre says memory_leak but it's cpu_spike
         for _ in range(3):
             fb = _make_feedback(
                 feedback_type=FeedbackType.HYPOTHESIS_INCORRECT,
@@ -238,7 +238,7 @@ class TestCalculateAccuracyMetrics:
             collector.record_feedback(fb)
         summary = collector.calculate_accuracy_metrics(time_period_days=365)
         assert len(summary.common_mistakes) >= 1
-        assert summary.common_mistakes[0]["airra_said"] == "memory_leak"
+        assert summary.common_mistakes[0]["autosre_said"] == "memory_leak"
         assert summary.common_mistakes[0]["actually_was"] == "cpu_spike"
 
     def test_improvement_suggestions_low_accuracy(self, tmp_path):
@@ -275,10 +275,10 @@ class TestCalculateAccuracyMetrics:
             "operator_name": "bob",
             "feedback_type": "general_comment",
             "feedback_text": "old",
-            "airra_hypothesis_category": None,
-            "airra_hypothesis_description": None,
-            "airra_confidence": None,
-            "airra_action_type": None,
+            "autosre_hypothesis_category": None,
+            "autosre_hypothesis_description": None,
+            "autosre_confidence": None,
+            "autosre_action_type": None,
             "correct_hypothesis_category": None,
             "correct_hypothesis_description": None,
             "correct_action_type": None,
@@ -356,10 +356,10 @@ class TestExportForAnalysis:
         storage = tmp_path / "feedback.jsonl"
         export_path = tmp_path / "export.json"
         collector = OperatorFeedbackCollector(storage_path=str(storage))
-        collector.record_feedback(_make_feedback(airra_action=ActionType.RESTART_POD))
+        collector.record_feedback(_make_feedback(autosre_action=ActionType.RESTART_POD))
         collector.export_for_analysis(str(export_path))
         data = json.loads(export_path.read_text())
-        assert data[0]["airra_action_type"] == "restart_pod"
+        assert data[0]["autosre_action_type"] == "restart_pod"
 
     def test_export_empty_data(self, tmp_path):
         storage = tmp_path / "feedback.jsonl"

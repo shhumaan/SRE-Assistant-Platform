@@ -49,8 +49,8 @@ class DependencyGraph:
         possible_paths = [
             "config/service_dependencies.yaml",
             "config/service_dependencies.json",
-            "/etc/airra/service_dependencies.yaml",
-            os.getenv("AIRRA_DEPENDENCY_CONFIG", ""),
+            "/etc/autosre/service_dependencies.yaml",
+            os.getenv("AUTOSRE_DEPENDENCY_CONFIG", ""),
         ]
 
         for path in possible_paths:

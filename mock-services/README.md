@@ -1,6 +1,6 @@
-# Mock Services for AIRRA Testing
+# Mock Services for AutoSRE Testing
 
-Simple mock microservices for testing AIRRA without real infrastructure.
+Simple mock microservices for testing AutoSRE without real infrastructure.
 
 ## What's Included
 
@@ -62,11 +62,11 @@ scrape_configs:
           service: 'payment-service'
 ```
 
-### 4. Watch AIRRA Detect It
+### 4. Watch AutoSRE Detect It
 
 1. Trigger incident: `curl http://localhost:5001/trigger-incident`
 2. Wait 60 seconds (for anomaly monitor to detect)
-3. Check AIRRA: `curl http://localhost:8000/api/v1/incidents/`
+3. Check AutoSRE: `curl http://localhost:8000/api/v1/incidents/`
 4. Analyze: `POST /api/v1/incidents/{id}/analyze`
 
 ### 5. Resolve Incident
@@ -86,7 +86,7 @@ app.run(host='0.0.0.0', port=5002)
 
 ## Do You Need This?
 
-**NO!** AIRRA works fine with simulated data.
+**NO!** AutoSRE works fine with simulated data.
 
 **Use mock services if**:
 - You want realistic Prometheus integration

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Test AIRRA without any real microservices.
+Test AutoSRE without any real microservices.
 
-This demonstrates that AIRRA works with simulated data only.
+This demonstrates that AutoSRE works with simulated data only.
 No Prometheus, no Kubernetes, no real services needed!
 """
 import asyncio
@@ -16,13 +16,13 @@ BASE_URL = "http://localhost:8000"
 
 
 async def test_without_services():
-    """Test complete AIRRA workflow with simulated data only."""
+    """Test complete AutoSRE workflow with simulated data only."""
 
     print("=" * 70)
-    print("Testing AIRRA WITHOUT Real Microservices")
+    print("Testing AutoSRE WITHOUT Real Microservices")
     print("=" * 70)
     print()
-    print("This test demonstrates that AIRRA works with simulated data.")
+    print("This test demonstrates that AutoSRE works with simulated data.")
     print("No Prometheus, Kubernetes, or real services required!")
     print()
 
@@ -103,7 +103,7 @@ async def test_without_services():
             print(f"⚠️  Analysis failed at Prometheus step (expected without real metrics)")
             print(f"   Status: {response.status_code}")
             print()
-            print("This is OK! It shows AIRRA tries to fetch real metrics.")
+            print("This is OK! It shows AutoSRE tries to fetch real metrics.")
             print("For simulation, we can bypass this...")
         print()
 
@@ -128,7 +128,7 @@ async def test_without_services():
             print("CONCLUSION")
             print("=" * 70)
             print()
-            print("✅ AIRRA works with simulated data only")
+            print("✅ AutoSRE works with simulated data only")
             print("✅ No Prometheus needed for testing")
             print("✅ No Kubernetes needed for testing")
             print("✅ No real microservices needed for testing")

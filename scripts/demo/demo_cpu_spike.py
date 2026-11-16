@@ -3,7 +3,7 @@
 CPU Spike Scenario Demo.
 
 Demonstrates a traffic surge scenario causing CPU exhaustion.
-Perfect for showing AIRRA's capacity planning and scaling recommendations.
+Perfect for showing AutoSRE's capacity planning and scaling recommendations.
 """
 import asyncio
 import sys
@@ -42,7 +42,7 @@ Your 3 pods are configured for normal load, not 4x surge.
 
 Requests are queueing up. Some users are seeing timeouts. Your SLA is at risk.
 
-## What AIRRA Will Do
+## What AutoSRE Will Do
 1. **Detect** the CPU and throughput anomalies
 2. **Correlate** high traffic with poor performance
 3. **Recommend** horizontal scaling (add more pods) and rate limiting
@@ -52,7 +52,7 @@ The key insight: This isn't a bug—it's a capacity problem. Scale out immediate
 
 ---
 
-**Press Enter to see AIRRA's real-time analysis...**
+**Press Enter to see AutoSRE's real-time analysis...**
 """
 
 
@@ -74,10 +74,10 @@ async def main():
     console.print()
     console.print(Panel.fit(
         "[bold cyan]📚 Learning Points[/bold cyan]\n\n"
-        "1. **Capacity vs. Bug**: AIRRA distinguishes between code issues and capacity problems\n"
+        "1. **Capacity vs. Bug**: AutoSRE distinguishes between code issues and capacity problems\n"
         "2. **Proactive scaling**: The hypothesis should suggest auto-scaling before manual intervention\n"
         "3. **Business context**: Rate limiting is technically correct but may impact revenue\n\n"
-        "[dim]This scenario shows AIRRA's ability to recommend infrastructure changes "
+        "[dim]This scenario shows AutoSRE's ability to recommend infrastructure changes "
         "rather than just code fixes.[/dim]",
         border_style="cyan",
     ))

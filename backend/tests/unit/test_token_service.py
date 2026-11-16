@@ -188,6 +188,6 @@ class TestGenerateAdminPanelUrl:
     def test_custom_base_url(self):
         url, _ = self.svc.generate_admin_panel_url(
             self.notification_id, self.engineer_id,
-            base_url="https://my.airra.example.com",
+            base_url="https://my.autosre.example.com",
         )
-        assert url.startswith("https://my.airra.example.com")
+        assert url.startswith("https://my.autosre.example.com")

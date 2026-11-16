@@ -1,19 +1,19 @@
 """
-OpenTelemetry distributed tracing setup for AIRRA.
+OpenTelemetry distributed tracing setup for AutoSRE.
 
 Instruments FastAPI routes, SQLAlchemy queries, and Redis calls so every
 incident analysis can be traced end-to-end from HTTP request through Celery
 task through DB query through LLM call.
 
-Jaeger receives traces at AIRRA_OTEL_ENDPOINT (default: localhost:4317).
-Set AIRRA_OTEL_ENABLED=false to disable (e.g. in unit tests).
+Jaeger receives traces at AUTOSRE_OTEL_ENDPOINT (default: localhost:4317).
+Set AUTOSRE_OTEL_ENABLED=false to disable (e.g. in unit tests).
 """
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-def setup_telemetry(service_name: str = "airra-backend", endpoint: str = "") -> None:
+def setup_telemetry(service_name: str = "autosre-backend", endpoint: str = "") -> None:
     """
     Configure OpenTelemetry with OTLP gRPC exporter pointing at Jaeger.
 

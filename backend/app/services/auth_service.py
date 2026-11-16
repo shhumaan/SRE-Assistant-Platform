@@ -5,7 +5,7 @@ Token lifecycle:
 - Access token:  15-minute expiry, carries user identity for API requests.
 - Refresh token: 7-day expiry, single-use exchange for a new access token.
 
-All tokens signed with HS256 using AIRRA_JWT_SECRET_KEY.
+All tokens signed with HS256 using AUTOSRE_JWT_SECRET_KEY.
 Password hashing uses bcrypt with work factor 12.
 """
 import logging

@@ -603,7 +603,7 @@ def get_llm_client(model: str | None = None) -> LLMClient:
 
     if settings.llm_provider == "anthropic":
         if not settings.anthropic_api_key.get_secret_value():
-            raise ValueError("ANTHROPIC_API_KEY not configured (set AIRRA_ANTHROPIC_API_KEY)")
+            raise ValueError("ANTHROPIC_API_KEY not configured (set AUTOSRE_ANTHROPIC_API_KEY)")
         return AnthropicClient(
             api_key=settings.anthropic_api_key.get_secret_value(),
             model=effective_model,
@@ -612,7 +612,7 @@ def get_llm_client(model: str | None = None) -> LLMClient:
         )
     elif settings.llm_provider == "openai":
         if not settings.openai_api_key.get_secret_value():
-            raise ValueError("OPENAI_API_KEY not configured (set AIRRA_OPENAI_API_KEY)")
+            raise ValueError("OPENAI_API_KEY not configured (set AUTOSRE_OPENAI_API_KEY)")
         return OpenAIClient(
             api_key=settings.openai_api_key.get_secret_value(),
             model=effective_model,
@@ -625,8 +625,8 @@ def get_llm_client(model: str | None = None) -> LLMClient:
         groq_key = settings.groq_api_key.get_secret_value() or settings.openai_api_key.get_secret_value()
         if not groq_key:
             raise ValueError(
-                "Groq API key not configured. Set AIRRA_GROQ_API_KEY "
-                "(or AIRRA_OPENAI_API_KEY for legacy compatibility)."
+                "Groq API key not configured. Set AUTOSRE_GROQ_API_KEY "
+                "(or AUTOSRE_OPENAI_API_KEY for legacy compatibility)."
             )
         return OpenAIClient(
             api_key=groq_key,
@@ -636,7 +636,7 @@ def get_llm_client(model: str | None = None) -> LLMClient:
         )
     elif settings.llm_provider == "openrouter":
         if not settings.openrouter_api_key.get_secret_value():
-            raise ValueError("OPENROUTER_API_KEY not configured (set AIRRA_OPENROUTER_API_KEY)")
+            raise ValueError("OPENROUTER_API_KEY not configured (set AUTOSRE_OPENROUTER_API_KEY)")
         return OpenRouterClient(
             api_key=settings.openrouter_api_key.get_secret_value(),
             model=effective_model,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AIRRA Timeline Orchestrator.
+AutoSRE Timeline Orchestrator.
 
 Runs multiple incident scenarios automatically at scheduled times to create
 a realistic incident stream. Supports both pre-defined scenarios and
@@ -393,7 +393,7 @@ def list_timelines():
 
 async def main():
     parser = argparse.ArgumentParser(
-        description="AIRRA Timeline Orchestrator - Run incident scenarios automatically",
+        description="AutoSRE Timeline Orchestrator - Run incident scenarios automatically",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

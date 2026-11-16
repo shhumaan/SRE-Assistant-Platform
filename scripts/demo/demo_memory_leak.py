@@ -3,7 +3,7 @@
 Memory Leak Scenario Demo.
 
 Demonstrates a realistic memory leak scenario with narrative commentary.
-Perfect for presentations showing how AIRRA detects and diagnoses memory issues.
+Perfect for presentations showing how AutoSRE detects and diagnoses memory issues.
 """
 import asyncio
 import sys
@@ -47,7 +47,7 @@ connections weren't being properly released back to the pool.
 
 The JVM is thrashing, trying to free memory that can't be freed.
 
-## What AIRRA Will Do
+## What AutoSRE Will Do
 1. **Detect** the anomalous memory metrics
 2. **Hypothesize** possible root causes (memory leak, traffic surge, resource misconfiguration)
 3. **Correlate** with recent deployment (v2.3.1 deployed 6 hours ago)
@@ -55,7 +55,7 @@ The JVM is thrashing, trying to free memory that can't be freed.
 
 ---
 
-**Press Enter to see AIRRA analyze this incident in real-time...**
+**Press Enter to see AutoSRE analyze this incident in real-time...**
 """
 
 
@@ -80,10 +80,10 @@ async def main():
     console.print()
     console.print(Panel.fit(
         "[bold cyan]📚 Learning Points[/bold cyan]\n\n"
-        "1. **Time correlation is key**: AIRRA linked the memory spike to the deployment 6h ago\n"
+        "1. **Time correlation is key**: AutoSRE linked the memory spike to the deployment 6h ago\n"
         "2. **Multi-metric analysis**: Memory + heap + GC all pointed to the same root cause\n"
         "3. **Prioritized actions**: Immediate mitigation (restart) vs. long-term fix (rollback)\n\n"
-        "[dim]This scenario demonstrates AIRRA's ability to diagnose resource exhaustion "
+        "[dim]This scenario demonstrates AutoSRE's ability to diagnose resource exhaustion "
         "issues and connect them to recent changes.[/dim]",
         border_style="cyan",
     ))

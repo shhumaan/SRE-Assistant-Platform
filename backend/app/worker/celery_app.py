@@ -1,12 +1,12 @@
 """
-Celery application configuration for AIRRA.
+Celery application configuration for AutoSRE.
 
 Replaces asyncio.create_task()-based background services with distributed tasks.
 Beat handles scheduling so only one scheduler runs even with N API replicas.
 
 Scheduler: PersistentScheduler (Celery built-in) stores schedule state in a
 local shelve file. Tasks fire once on Beat startup after a container restart,
-which is acceptable for AIRRA's 1-minute and 30-minute intervals.
+which is acceptable for AutoSRE's 1-minute and 30-minute intervals.
 """
 from celery import Celery
 
@@ -18,7 +18,7 @@ from app.config import settings
 # statistical rigor, it just notices sooner. 30s (twice Prometheus's own 15s
 # scrape_interval) cuts the documented ~75-85s worst-case detection floor
 # (README.md "Detection Latency Floor") roughly in half while leaving a real
-# gap for the push path (Prometheus Alertmanager -> AIRRA webhook,
+# gap for the push path (Prometheus Alertmanager -> AutoSRE webhook,
 # webhooks.py) to win detection races instead of just being deduped behind
 # an equally-fast poll -- see labs/integration/results/ A/B, 2026-09-12.
 ANOMALY_CHECK_INTERVAL_SECONDS: float = 30.0
@@ -27,7 +27,7 @@ ESCALATION_CHECK_INTERVAL_SECONDS: float = 10 * 60.0  # every 10 minutes
 RETENTION_CLEANUP_INTERVAL_SECONDS: float = 24 * 60 * 60.0  # once a day
 
 celery_app = Celery(
-    "airra",
+    "autosre",
     broker=str(settings.redis_url),
     backend=str(settings.redis_url),
     include=[

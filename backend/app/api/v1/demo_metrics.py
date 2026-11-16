@@ -13,7 +13,7 @@ How spikes work:
   - The AnomalyDetector uses all-but-the-last data point as the baseline, so it
     only needs ONE spike sample in the final position to fire an alert.
 
-Prometheus scrape job (prometheus.yml): 'airra-demo-services'
+Prometheus scrape job (prometheus.yml): 'autosre-demo-services'
   → backend:8000/demo/metrics
 """
 import math
@@ -124,11 +124,11 @@ def _current_value(service: str, metric: str, t: float) -> float:
 # ─── Prometheus text format ───────────────────────────────────────────────────
 
 _METRIC_DEFS = [
-    ("airra_demo_request_rate",  "Current request rate (requests per second)", "request_rate"),
-    ("airra_demo_error_rate",    "Current error rate (errors per second)",      "error_rate"),
-    ("airra_demo_latency_p95",   "P95 request latency (seconds)",               "latency_p95"),
-    ("airra_demo_cpu_usage",     "CPU usage ratio (0 to 1)",                    "cpu_usage"),
-    ("airra_demo_memory_bytes",  "Resident memory usage (bytes)",               "memory_bytes"),
+    ("autosre_demo_request_rate",  "Current request rate (requests per second)", "request_rate"),
+    ("autosre_demo_error_rate",    "Current error rate (errors per second)",      "error_rate"),
+    ("autosre_demo_latency_p95",   "P95 request latency (seconds)",               "latency_p95"),
+    ("autosre_demo_cpu_usage",     "CPU usage ratio (0 to 1)",                    "cpu_usage"),
+    ("autosre_demo_memory_bytes",  "Resident memory usage (bytes)",               "memory_bytes"),
 ]
 
 
@@ -155,7 +155,7 @@ async def demo_metrics_endpoint():
     """
     Prometheus scrape target for demo services.
 
-    Scraped by the 'airra-demo-services' job in prometheus.yml every 15 s.
+    Scraped by the 'autosre-demo-services' job in prometheus.yml every 15 s.
     No API-key auth — Prometheus does not send auth headers by default.
     """
     return PlainTextResponse(

@@ -35,8 +35,8 @@ COPY . .
 RUN chmod +x entrypoint.sh
 
 # Create non-root user
-RUN useradd -m -u 1000 airra && chown -R airra:airra /app
-USER airra
+RUN useradd -m -u 1000 autosre && chown -R autosre:autosre /app
+USER autosre
 
 # Expose port
 EXPOSE 8000
@@ -45,5 +45,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# Start AIRRA backend API server (migrations handled by db-migrate service)
+# Start AutoSRE backend API server (migrations handled by db-migrate service)
 CMD ["./entrypoint.sh"]

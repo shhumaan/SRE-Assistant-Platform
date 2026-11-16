@@ -1,9 +1,9 @@
-# AIRRA — Autonomous Incident Response & Reliability Agent
+# AutoSRE — Autonomous Incident Response & Reliability Agent
 
 > AI-powered incident management platform that detects anomalies, generates root-cause hypotheses via semantic RAG, recommends remediation actions, and learns from every resolution — all with a human-in-the-loop approval gate.
 
-[![CI](https://github.com/kkrriders/AIRRA/actions/workflows/ci.yml/badge.svg)](https://github.com/kkrriders/AIRRA/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/kkrriders/AIRRA/graph/badge.svg)](https://codecov.io/gh/kkrriders/AIRRA)
+[![CI](https://github.com/shhumaan/SRE-Assistant-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shhumaan/SRE-Assistant-Platform/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/shhumaan/SRE-Assistant-Platform/graph/badge.svg)](https://codecov.io/gh/shhumaan/SRE-Assistant-Platform)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+pgvector-336791?logo=postgresql&logoColor=white)
@@ -18,7 +18,7 @@
 The default Docker Compose experience uses **synthetic demo metrics**. It is a
 portfolio simulator, not equivalent to observing a production cluster. The
 separate [Kubernetes incident lab](labs/kubernetes/README.md) runs API, order,
-payment, Redis, PostgreSQL, Prometheus, and kube-state-metrics locally so AIRRA
+payment, Redis, PostgreSQL, Prometheus, and kube-state-metrics locally so AutoSRE
 can observe real CrashLoopBackOff, database latency, and Redis-outage signals.
 
 The following reproducible checks are intentionally separate from product
@@ -40,7 +40,7 @@ Three deeper problems make this worse:
 
 3. **Knowledge decay.** The engineer who solved last quarter's memory leak left the company. The postmortem lives in a Confluence page nobody reads. When the same pattern recurs, the team starts from zero.
 
-**AIRRA** addresses all three: semantic incident retrieval surfaces past knowledge automatically, shared-dependency correlation is an explicit extension point, and the feedback loop re-embeds resolved incidents with their actual root cause so future retrievals get richer context.
+**AutoSRE** addresses all three: semantic incident retrieval surfaces past knowledge automatically, shared-dependency correlation is an explicit extension point, and the feedback loop re-embeds resolved incidents with their actual root cause so future retrievals get richer context.
 
 ---
 
@@ -48,7 +48,7 @@ Three deeper problems make this worse:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                          AIRRA Pipeline                                      │
+│                          AutoSRE Pipeline                                      │
 │                                                                               │
 │  [1] Prometheus ──► [2] AnomalyMonitor ──► [3] Severity + Blast Radius      │
 │                              │                                                │
@@ -114,7 +114,7 @@ Three deeper problems make this worse:
 | **LLM (generation)** | Groq LLaMA-3.1-8b-instant | AI incident generation (free tier) |
 | **Task Queue** | Celery 5.3 + Celery Beat | Async LLM calls, scheduling, embedding |
 | **Cache / Broker** | Redis 7 | Rate limiting, LLM response cache, Celery broker |
-| **Monitoring** | Prometheus + Grafana | System observability, AIRRA self-metrics |
+| **Monitoring** | Prometheus + Grafana | System observability, AutoSRE self-metrics |
 
 ---
 
@@ -129,12 +129,12 @@ Three deeper problems make this worse:
 
 ```bash
 # Create a .env file at the project root
-AIRRA_API_KEY=dev-test-key-12345
-AIRRA_LLM_PROVIDER=groq
-AIRRA_GROQ_API_KEY=gsk_your_groq_key_here
+AUTOSRE_API_KEY=dev-test-key-12345
+AUTOSRE_LLM_PROVIDER=groq
+AUTOSRE_GROQ_API_KEY=gsk_your_groq_key_here
 
 # Optional: Slack notifications
-AIRRA_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/YOUR/WEBHOOK/URL
+AUTOSRE_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/YOUR/WEBHOOK/URL
 ```
 
 ### 2. Start all services
@@ -153,7 +153,7 @@ prometheus ─┘                  celery-analysis├──▶ grafana
                                celery-beat ───┘
 ```
 
-On first startup AIRRA automatically:
+On first startup AutoSRE automatically:
 - Runs all 10 Alembic migrations (including pgvector extension + HNSW index)
 - Seeds 4 test engineers with on-call schedules
 - Creates 3–5 static demo incidents
@@ -195,7 +195,7 @@ On first startup AIRRA automatically:
       └─ 0.5 × vector_similarity + 0.3 × service_match + 0.2 × metric_overlap
       └─ service_match: 1.0 (same), 0.5 (upstream/downstream), 0.0 (unrelated)
    └─ Re-rank by composite; take top-3 for LLM context
-   └─ [Stage 12] If top composite ≥ AIRRA_SIMILARITY_SKIP_THRESHOLD (default 0.75):
+   └─ [Stage 12] If top composite ≥ AUTOSRE_SIMILARITY_SKIP_THRESHOLD (default 0.75):
       └─ Copy past resolution, set PENDING_APPROVAL, skip LLM
    └─ [Stage 8] Else: RAG prompt → service topology + top-3 postmortems → LLM
    └─ LLM returns structured JSON: hypotheses + recommended actions
@@ -214,7 +214,7 @@ On first startup AIRRA automatically:
 
 7. Post-action verification (live mode only)
    └─ verify_action_task fires after success commit (Celery, analysis queue)
-   └─ Waits AIRRA_VERIFICATION_STABILIZATION_SECONDS (default 30s; 120s+ in production)
+   └─ Waits AUTOSRE_VERIFICATION_STABILIZATION_SECONDS (default 30s; 120s+ in production)
    └─ PostActionVerifier re-checks the affected metric against Prometheus
    └─ SUCCESS → incident stays RESOLVED
    └─ DEGRADED + live → executor.rollback(); action ROLLED_BACK; incident ESCALATED
@@ -249,7 +249,7 @@ Incidents are **never auto-approved**. A human must sign off on each remediation
 
 ## Incident Sources
 
-AIRRA has three parallel incident sources so there is always something to show:
+AutoSRE has three parallel incident sources so there is always something to show:
 
 ### Static Scenarios (startup, dev mode)
 
@@ -287,7 +287,7 @@ The backend exposes `/demo/metrics` — synthetic Prometheus Gauges for 5 servic
 - Trade-off: less accurate than `text-embedding-3-large` but zero API cost per call
 
 ### Why HNSW over IVFFlat?
-pgvector supports both. HNSW offers better recall at query time with no training phase — it handles small datasets gracefully from the start. IVFFlat requires a minimum cluster size for good centroids. AIRRA's pattern space is small (~100 `service:category` pairs), making HNSW the right choice.
+pgvector supports both. HNSW offers better recall at query time with no training phase — it handles small datasets gracefully from the start. IVFFlat requires a minimum cluster size for good centroids. AutoSRE's pattern space is small (~100 `service:category` pairs), making HNSW the right choice.
 
 ### Why separate `celery` and `analysis` queues?
 LLM analysis tasks take 3–8 seconds. Without queue separation, a flood of monitoring/embedding tasks would starve LLM analysis. The `analysis` queue processes only `analyze_incident`; the `celery` queue handles monitoring, embedding, and housekeeping.
@@ -299,7 +299,7 @@ Multiple Celery worker replicas can process outcomes concurrently. Without pessi
 LLM calls take 3–8s. Blocking an HTTP connection for 8 seconds prevents horizontal scaling and increases P99 latency. The endpoint returns `202 Accepted` in <50ms and enqueues a Celery task. The frontend polls `GET /incidents/{id}` until status transitions from `ANALYZING` → `PENDING_APPROVAL`.
 
 ### Multi-signal composite similarity (Stage 7 + 12)
-Raw cosine distance alone is a poor similarity proxy — two incidents in different services can share near-identical symptoms but have completely different root causes. AIRRA uses a weighted composite:
+Raw cosine distance alone is a poor similarity proxy — two incidents in different services can share near-identical symptoms but have completely different root causes. AutoSRE uses a weighted composite:
 
 ```
 composite = 0.5 × vector_similarity
@@ -307,7 +307,7 @@ composite = 0.5 × vector_similarity
           + 0.2 × metric_overlap     (Jaccard of metric name sets)
 ```
 
-Retrieval fetches 10 pgvector candidates, re-ranks by composite, and passes the top-3 to the LLM. If the top composite ≥ `AIRRA_SIMILARITY_SKIP_THRESHOLD` (default 0.75), the LLM call is skipped and the past resolution is reused directly — saving ~$0.02–0.05 per call. Engineers still approve before any action executes.
+Retrieval fetches 10 pgvector candidates, re-ranks by composite, and passes the top-3 to the LLM. If the top composite ≥ `AUTOSRE_SIMILARITY_SKIP_THRESHOLD` (default 0.75), the LLM call is skipped and the past resolution is reused directly — saving ~$0.02–0.05 per call. Engineers still approve before any action executes.
 
 ### Service dependency graph in LLM prompts
 Every analysis prompt auto-includes a `## Service Topology` section: the incident service's upstream dependencies, downstream dependents, criticality tier, and SLA. The hypothesis confidence formula then applies topology boosts:
@@ -319,7 +319,7 @@ Every analysis prompt auto-includes a `## Service Topology` section: the inciden
 Fetching more candidates before re-ranking significantly improves precision vs. pure "top-k from HNSW". The 10-candidate window is wide enough to surface cross-service matches the embedding alone might rank low, while the composite re-ranker promotes the genuinely relevant ones to the top-3 context window.
 
 ### Cold-start seed patterns
-With zero incident history, `pattern_adjustment` would always be 1.0 (neutral), giving the hypothesis ranking nothing to work with. AIRRA ships six pre-seeded `PatternSignature` objects for common failure categories (`database_issue`, `memory_leak`, `cpu_spike`, `traffic_spike`, `network_issue`, `error_spike`) with hand-tuned confidence adjustments. These act as Bayesian priors until real data accumulates.
+With zero incident history, `pattern_adjustment` would always be 1.0 (neutral), giving the hypothesis ranking nothing to work with. AutoSRE ships six pre-seeded `PatternSignature` objects for common failure categories (`database_issue`, `memory_leak`, `cpu_spike`, `traffic_spike`, `network_issue`, `error_spike`) with hand-tuned confidence adjustments. These act as Bayesian priors until real data accumulates.
 
 ### Blast radius criticality weighting
 The downstream blast score is multiplied by the criticality of each affected service:
@@ -331,17 +331,17 @@ where `crit_mult`: `low=0.7`, `medium=1.0`, `high=1.3`, `critical=1.6`. This pre
 ## Known Limitations
 
 ### Third-Party Opacity
-When AWS RDS, Stripe, or any external dependency degrades, Prometheus shows green on all AIRRA-owned services. AIRRA detects the symptom (elevated error rates, latency) but cannot trace it to the external root cause. Planned mitigation: AWS Health API integration + cross-service simultaneity detection.
+When AWS RDS, Stripe, or any external dependency degrades, Prometheus shows green on all AutoSRE-owned services. AutoSRE detects the symptom (elevated error rates, latency) but cannot trace it to the external root cause. Planned mitigation: AWS Health API integration + cross-service simultaneity detection.
 
 ### Blast Radius Accuracy
-The blast radius calculator now uses criticality-weighted downstream scoring and injects service topology into every LLM prompt. However, AIRRA does not yet model *shared physical infrastructure* (a single PostgreSQL cluster serving 10 services has an effective blast radius of 1, not 10). True shared-dependency mapping requires infrastructure-layer telemetry (AWS resource IDs, Kubernetes namespace topology) beyond what Prometheus exposes.
+The blast radius calculator now uses criticality-weighted downstream scoring and injects service topology into every LLM prompt. However, AutoSRE does not yet model *shared physical infrastructure* (a single PostgreSQL cluster serving 10 services has an effective blast radius of 1, not 10). True shared-dependency mapping requires infrastructure-layer telemetry (AWS resource IDs, Kubernetes namespace topology) beyond what Prometheus exposes.
 
 ### Embedding Model Cold Start
 `all-MiniLM-L6-v2` loads lazily on first use. The first embedding request per worker process takes ~2–4s (model load). Subsequent requests: ~20ms. In production, trigger a warm-up embed at worker startup.
 
 ### Detection Latency Floor: ~30 Seconds
 
-AIRRA's current detection path is **poll-based**, not push-based. Total worst-case latency before an incident is created:
+AutoSRE's current detection path is **poll-based**, not push-based. Total worst-case latency before an incident is created:
 
 | Step | Latency |
 |------|---------|
@@ -356,11 +356,11 @@ If an anomaly fires 1 second after the Beat just ran, the system won't detect it
 
 **Why this matters for production fintech**: P1 SLAs typically require detection in <30 seconds, not 75+.
 
-**Production path to sub-10-second detection**: Prometheus already evaluates alerting rules every 15 seconds (`evaluation_interval: 15s` in `prometheus.yml` — already configured). Wiring **Prometheus Alertmanager → AIRRA webhook endpoint** would push anomalies immediately on rule evaluation, bypassing the 60-second Beat cycle entirely. The Z-score logic would move into Prometheus recording rules; AIRRA receives a structured alert payload and skips directly to analysis.
+**Production path to sub-10-second detection**: Prometheus already evaluates alerting rules every 15 seconds (`evaluation_interval: 15s` in `prometheus.yml` — already configured). Wiring **Prometheus Alertmanager → AutoSRE webhook endpoint** would push anomalies immediately on rule evaluation, bypassing the 60-second Beat cycle entirely. The Z-score logic would move into Prometheus recording rules; AutoSRE receives a structured alert payload and skips directly to analysis.
 
 **Baseline window caveat**: Detection uses a 5-minute lookback window (`lookback_minutes=5` in `anomaly_monitor.py`) producing ~20 data points at 15s steps. The EWMA-drift member of the ensemble is what covers the slow-memory-leak case that a lone z-score misses (the baseline shifting along with the metric); a longer, sustained ramp than the 5-minute window holds can still evade all three.
 
-**Precision/recall trade**: The ensemble requires a quorum of methods (`AIRRA_ANOMALY_MIN_VOTES`, default 2) or one method past 1.5× threshold. This is deliberately tuned for precision over recall — on the synthetic 240-case corpus (`python -m tests.evals.benchmark`) it scores ~0.99 precision / ~0.72 recall. Lower `AIRRA_ANOMALY_MIN_VOTES` to `1` to trade the other way.
+**Precision/recall trade**: The ensemble requires a quorum of methods (`AUTOSRE_ANOMALY_MIN_VOTES`, default 2) or one method past 1.5× threshold. This is deliberately tuned for precision over recall — on the synthetic 240-case corpus (`python -m tests.evals.benchmark`) it scores ~0.99 precision / ~0.72 recall. Lower `AUTOSRE_ANOMALY_MIN_VOTES` to `1` to trade the other way.
 
 ### Single Celery Beat
 Redis-backed Beat state is shared, but `celery-beat` must run as a single replica. Multiple Beat instances would fire duplicate tasks. Enforce this constraint manually in production.
@@ -422,31 +422,31 @@ Priority levels: `primary` → `secondary` → `tertiary`. Set `service: null` f
 
 ## Configuration Reference
 
-All settings use the `AIRRA_` env prefix.
+All settings use the `AUTOSRE_` env prefix.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `AIRRA_API_KEY` | *(required)* | Auth key for all API endpoints |
-| `AIRRA_LLM_PROVIDER` | `groq` | LLM provider: `groq`, `anthropic`, `openai` |
-| `AIRRA_GROQ_API_KEY` | — | Groq API key (`gsk_...`) |
-| `AIRRA_LLM_MODEL` | `llama-3.3-70b-versatile` | Model for reasoning/analysis |
-| `AIRRA_LLM_GENERATOR_MODEL` | `llama-3.1-8b-instant` | Model for AI incident generation |
-| `AIRRA_SLACK_WEBHOOK_URL` | — | Slack Incoming Webhook (empty = disabled) |
-| `AIRRA_SMTP_ENABLED` | `false` | Enable real SMTP (false = simulation) |
-| `AIRRA_ENVIRONMENT` | `development` | `development`, `staging`, `production` |
-| `AIRRA_DATABASE_URL` | `postgresql+asyncpg://...` | PostgreSQL DSN |
-| `AIRRA_REDIS_URL` | `redis://localhost:6379/0` | Redis DSN |
-| `AIRRA_DRY_RUN_MODE` | `true` | Prevent real action execution |
-| `AIRRA_ANOMALY_THRESHOLD_SIGMA` | `3.0` | Sigma-equivalent threshold each ensemble method scores against |
-| `AIRRA_ANOMALY_METHODS` | `zscore,ewma,mad` | Ensemble members to run (subset of `zscore`, `ewma`, `mad`) |
-| `AIRRA_ANOMALY_MIN_VOTES` | `2` | Methods that must agree before a point is flagged (1 = OR, higher = stricter) |
-| `AIRRA_ANOMALY_EWMA_ALPHA` | `0.3` | EWMA smoothing factor; lower = smoother, slower to react to drift |
-| `AIRRA_PROMETHEUS_METRIC_PROFILE` | `demo` | `demo` (synthetic gauges) or `kubernetes` (real workload PromQL) |
-| `AIRRA_KUBERNETES_NAMESPACE` | `airra-lab` | Namespace used by the `kubernetes` metric profile |
-| `AIRRA_CONFIDENCE_THRESHOLD_HIGH` | `0.8` | High confidence → auto-propose action |
-| `AIRRA_SIMILARITY_SKIP_THRESHOLD` | `0.75` | Composite score (0–1) above which LLM is skipped; lower = more LLM calls |
-| `AIRRA_VERIFICATION_STABILIZATION_SECONDS` | `30` | Wait time before re-checking metrics after an action executes (use 120+ in production) |
-| `AIRRA_DEBUG` | `false` | Enable Swagger UI at `/docs` |
+| `AUTOSRE_API_KEY` | *(required)* | Auth key for all API endpoints |
+| `AUTOSRE_LLM_PROVIDER` | `groq` | LLM provider: `groq`, `anthropic`, `openai` |
+| `AUTOSRE_GROQ_API_KEY` | — | Groq API key (`gsk_...`) |
+| `AUTOSRE_LLM_MODEL` | `llama-3.3-70b-versatile` | Model for reasoning/analysis |
+| `AUTOSRE_LLM_GENERATOR_MODEL` | `llama-3.1-8b-instant` | Model for AI incident generation |
+| `AUTOSRE_SLACK_WEBHOOK_URL` | — | Slack Incoming Webhook (empty = disabled) |
+| `AUTOSRE_SMTP_ENABLED` | `false` | Enable real SMTP (false = simulation) |
+| `AUTOSRE_ENVIRONMENT` | `development` | `development`, `staging`, `production` |
+| `AUTOSRE_DATABASE_URL` | `postgresql+asyncpg://...` | PostgreSQL DSN |
+| `AUTOSRE_REDIS_URL` | `redis://localhost:6379/0` | Redis DSN |
+| `AUTOSRE_DRY_RUN_MODE` | `true` | Prevent real action execution |
+| `AUTOSRE_ANOMALY_THRESHOLD_SIGMA` | `3.0` | Sigma-equivalent threshold each ensemble method scores against |
+| `AUTOSRE_ANOMALY_METHODS` | `zscore,ewma,mad` | Ensemble members to run (subset of `zscore`, `ewma`, `mad`) |
+| `AUTOSRE_ANOMALY_MIN_VOTES` | `2` | Methods that must agree before a point is flagged (1 = OR, higher = stricter) |
+| `AUTOSRE_ANOMALY_EWMA_ALPHA` | `0.3` | EWMA smoothing factor; lower = smoother, slower to react to drift |
+| `AUTOSRE_PROMETHEUS_METRIC_PROFILE` | `demo` | `demo` (synthetic gauges) or `kubernetes` (real workload PromQL) |
+| `AUTOSRE_KUBERNETES_NAMESPACE` | `autosre-lab` | Namespace used by the `kubernetes` metric profile |
+| `AUTOSRE_CONFIDENCE_THRESHOLD_HIGH` | `0.8` | High confidence → auto-propose action |
+| `AUTOSRE_SIMILARITY_SKIP_THRESHOLD` | `0.75` | Composite score (0–1) above which LLM is skipped; lower = more LLM calls |
+| `AUTOSRE_VERIFICATION_STABILIZATION_SECONDS` | `30` | Wait time before re-checking metrics after an action executes (use 120+ in production) |
+| `AUTOSRE_DEBUG` | `false` | Enable Swagger UI at `/docs` |
 
 ---
 
@@ -467,9 +467,9 @@ docker compose logs -f celery-worker
 docker compose run --rm db-migrate alembic upgrade head
 
 # Verify pgvector and embeddings
-docker exec airra-postgres psql -U airra -c \
+docker exec autosre-postgres psql -U autosre -c \
   "SELECT * FROM pg_extension WHERE extname='vector';"
-docker exec airra-postgres psql -U airra -c \
+docker exec autosre-postgres psql -U autosre -c \
   "SELECT id, embedding IS NOT NULL as has_embedding FROM incidents LIMIT 5;"
 
 # Check Celery is alive
@@ -496,7 +496,7 @@ All endpoints require `X-API-Key: <key>` except `/health`, `/metrics`, and `/dem
 
 ```
 GET  /health
-GET  /metrics                            Prometheus scrape (AIRRA HTTP metrics)
+GET  /metrics                            Prometheus scrape (AutoSRE HTTP metrics)
 GET  /demo/metrics                       Prometheus scrape (demo service Gauges)
 
 # Incidents
@@ -534,7 +534,7 @@ Full interactive docs: http://localhost:8000/docs
 ## Project Structure
 
 ```
-AIRRA/
+AutoSRE/
 ├── backend/
 │   ├── app/
 │   │   ├── api/v1/                    # REST endpoints
@@ -566,7 +566,7 @@ AIRRA/
 │   │   │       ├── embedding.py       # Stage 6: async embed Celery task
 │   │   │       ├── monitoring.py      # anomaly check + AI generator + escalation check
 │   │   │       └── verification.py    # Post-action metric re-check + auto-rollback
-│   │   └── config.py                  # Pydantic settings (AIRRA_ prefix)
+│   │   └── config.py                  # Pydantic settings (AUTOSRE_ prefix)
 │   ├── alembic/versions/
 │   │   ├── 005_add_incident_patterns.py
 │   │   ├── 006_add_action_rejected_fields.py
@@ -609,7 +609,7 @@ docker compose logs celery-worker | grep -E "LLM|groq|generate|error"
 **Embeddings not generating**
 ```bash
 docker compose logs celery-worker | grep -E "embed|sentence|MiniLM"
-docker exec airra-postgres psql -U airra -c \
+docker exec autosre-postgres psql -U autosre -c \
   "SELECT COUNT(*) FROM incidents WHERE embedding IS NOT NULL;"
 ```
 
@@ -634,7 +634,7 @@ docker compose run --rm db-migrate alembic upgrade head
 
 ## Security Controls
 
-AIRRA treats all incident data — log lines, metric labels, postmortem text — as **untrusted input** flowing into an LLM. Three controls address OWASP LLM Top 10 risks:
+AutoSRE treats all incident data — log lines, metric labels, postmortem text — as **untrusted input** flowing into an LLM. Three controls address OWASP LLM Top 10 risks:
 
 ### 1. Prompt Injection Guard (OWASP LLM01)
 **File:** `backend/app/services/prompt_guard.py`
@@ -717,7 +717,7 @@ Each entry stores `event_type`, `actor` (human email or `"agent"`), `outcome`, `
 - [ ] **Alertmanager webhook receiver** — replace 15s Beat polling with Prometheus Alertmanager push; reduces detection latency from ~30s to <15s (evaluation_interval already 15s)
 - [ ] **AWS Health API integration** — surface third-party incidents alongside Prometheus anomalies
 - [ ] **Multi-agent architecture** — specialized agents per stage using Anthropic Agent SDK
-- [ ] **MCP tools** — expose AIRRA's incident API as MCP tools for Claude integration
+- [ ] **MCP tools** — expose AutoSRE's incident API as MCP tools for Claude integration
 - [ ] **Streaming hypothesis generation** — WebSocket updates as LLM reasons
 - [ ] **Loki / Jaeger integration** — extend `SignalCorrelator` with log + trace signals for multi-source correlation
 
@@ -725,9 +725,51 @@ Each entry stores `event_type`, `actor` (human email or `"agent"`), `outcome`, `
 
 ## Comparison Context
 
-**Anthropic SRE Cookbook**: A reference SDK demo showing multi-agent coordination with Claude. AIRRA provides the full production pipeline (persistence, feedback loop, SRE notifications, Grafana dashboards, semantic retrieval) rather than an SDK reference.
+**Anthropic SRE Cookbook**: A reference SDK demo showing multi-agent coordination with Claude. AutoSRE provides the full production pipeline (persistence, feedback loop, SRE notifications, Grafana dashboards, semantic retrieval) rather than an SDK reference.
 
-**AWS DevOps Agent**: AWS-native managed service integrated with CloudWatch and Systems Manager. Excellent within the AWS ecosystem but closed-source and requires AWS lock-in. AIRRA is provider-agnostic and self-hostable with a semantic learning loop that AWS DevOps Agent does not expose.
+**AWS DevOps Agent**: AWS-native managed service integrated with CloudWatch and Systems Manager. Excellent within the AWS ecosystem but closed-source and requires AWS lock-in. AutoSRE is provider-agnostic and self-hostable with a semantic learning loop that AWS DevOps Agent does not expose.
+
+---
+
+## Migrating from the previous name (AIRRA)
+
+This project was renamed from AIRRA to AutoSRE. A fresh install needs nothing from this section. An install that already has data under the old name needs these steps, because the rename changed identifiers that live outside the code.
+
+| What changed | Old | New | What breaks if you do nothing |
+|---|---|---|---|
+| Env var prefix | `AIRRA_*` | `AUTOSRE_*` | Old `.env` values are ignored without an error. The API key reads as empty and every endpoint returns 503. |
+| Postgres database, role and default password | `airra` | `autosre` | An existing `postgres_data` volume keeps the old role and database, so the backend cannot connect. |
+| `incidents.detection_source` value | `airra_monitor` | `autosre_monitor` | Old rows keep the old value. Nothing filters on it today, but reports that group by source show two names. |
+| `incident_events.actor` value | `airra-bot` | `autosre-bot` | Same as above: history shows two actor names. |
+| Operator feedback file fields | `airra_*` | `autosre_*` | `data/operator_feedback.jsonl` lines written before the rename fail to load. |
+| Redis dedup keys | `airra:anomaly_dedup:*` | `autosre:anomaly_dedup:*` | Old keys expire on their own. One duplicate incident per service is possible during the first dedup window. |
+| Demo metric names | `airra_demo_*` | `autosre_demo_*` | Prometheus history stays under the old names. Custom alerts or panels that use the old names go empty. |
+| Docker container names and external network | `airra-*`, `airra-mesh` | `autosre-*`, `autosre-mesh` | Scripts that call `docker exec airra-...` fail. The external network must be created again. |
+| k8s namespace, Secret, ConfigMap, mount path | `airra`, `airra-secrets`, `airra-config`, `/etc/airra` | `autosre`, `autosre-secrets`, `autosre-config`, `/etc/autosre` | Applying the manifests creates a second stack. The old namespace keeps running until you delete it. |
+| Alertmanager webhook dev token | `airra-alertmanager-webhook-dev-secret` | `autosre-alertmanager-webhook-dev-secret` | An Alertmanager that still sends the old token gets 401. |
+| Grafana dashboard uid and file | `airra-overview` | `autosre-overview` | Bookmarked dashboard URLs return 404. |
+
+**Keep the existing Postgres data.** Run this once against the old volume, as a superuser, with the backend and workers stopped:
+
+```sql
+ALTER DATABASE airra RENAME TO autosre;   -- run while connected to another database, e.g. postgres
+ALTER ROLE airra RENAME TO autosre;
+ALTER ROLE autosre WITH PASSWORD '<your password>';  -- renaming a role clears an md5 password
+UPDATE incidents       SET detection_source = 'autosre_monitor' WHERE detection_source = 'airra_monitor';
+UPDATE incident_events SET actor = 'autosre-bot'               WHERE actor = 'airra-bot';
+```
+
+Do not rewrite `agent_audit_logs`. That table is append-only by design, so old rows keep whatever actor they recorded.
+
+If you would rather not rename the database, point `AUTOSRE_DATABASE_URL` at the old `airra` database and role. The application does not care what the database is called.
+
+**Keep the operator feedback file:**
+
+```bash
+sed -i.bak 's/"airra_/"autosre_/g; s/"resolution_method": "airra_action"/"resolution_method": "autosre_action"/g' data/operator_feedback.jsonl
+```
+
+**Start clean instead** (destroys all local data): `docker compose down -v && docker compose up -d`.
 
 ---
 

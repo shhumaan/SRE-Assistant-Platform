@@ -24,9 +24,9 @@ BACKEND_ROOT = Path(__file__).parent.parent.parent
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-os.environ.setdefault("AIRRA_API_KEY", "eval-harness-key")
-os.environ.setdefault("AIRRA_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
-os.environ.setdefault("AIRRA_REDIS_URL", "redis://localhost:6379/0")
+os.environ.setdefault("AUTOSRE_API_KEY", "eval-harness-key")
+os.environ.setdefault("AUTOSRE_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+os.environ.setdefault("AUTOSRE_REDIS_URL", "redis://localhost:6379/0")
 
 from app.core.perception.anomaly_detector import AnomalyDetection  # noqa: E402
 from app.core.reasoning.hypothesis_generator import (  # noqa: E402
@@ -128,7 +128,7 @@ def run() -> LearningReport:
 
 def main() -> int:
     report = run()
-    print("AIRRA Feedback Learning Experiment")
+    print("AutoSRE Feedback Learning Experiment")
     print(f"cold top-1/top-3:    {report.cold_top1_accuracy:.1%} / {report.cold_top3_accuracy:.1%}")
     print(f"learned top-1/top-3: {report.learned_top1_accuracy:.1%} / {report.learned_top3_accuracy:.1%}")
     print(f"verified patterns:    {report.learned_patterns} from {report.train_incidents} training incidents")

@@ -1,5 +1,5 @@
 """
-AIRRA Eval Harness — Hypothesis Confidence Scoring
+AutoSRE Eval Harness — Hypothesis Confidence Scoring
 
 Tests whether calculate_hypothesis_confidence correctly ranks the expected
 category highest for each golden fixture. Runnable in CI without an LLM API key.
@@ -22,9 +22,9 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 # Minimal env config so settings import succeeds without a real DB/Redis
-os.environ.setdefault("AIRRA_API_KEY", "eval-harness-key")
-os.environ.setdefault("AIRRA_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
-os.environ.setdefault("AIRRA_REDIS_URL", "redis://localhost:6379/0")
+os.environ.setdefault("AUTOSRE_API_KEY", "eval-harness-key")
+os.environ.setdefault("AUTOSRE_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+os.environ.setdefault("AUTOSRE_REDIS_URL", "redis://localhost:6379/0")
 
 from app.core.perception.anomaly_detector import AnomalyDetection  # noqa: E402
 from app.core.reasoning.hypothesis_generator import (  # noqa: E402
@@ -132,7 +132,7 @@ def main(min_accuracy: float = 0.80) -> int:
         print(f"ERROR: No fixture files found in {FIXTURES_DIR}")
         return 1
 
-    print("AIRRA Hypothesis Generator — Eval Harness")
+    print("AutoSRE Hypothesis Generator — Eval Harness")
     print("==========================================")
     print(f"Running {len(fixture_files)} fixture(s)...\n")
 
@@ -167,7 +167,7 @@ def main(min_accuracy: float = 0.80) -> int:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="AIRRA eval harness")
+    parser = argparse.ArgumentParser(description="AutoSRE eval harness")
     parser.add_argument(
         "--min-accuracy",
         type=float,

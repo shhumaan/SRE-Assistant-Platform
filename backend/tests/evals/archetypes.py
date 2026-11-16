@@ -1,5 +1,5 @@
 """
-Incident archetypes for the AIRRA eval dataset.
+Incident archetypes for the AutoSRE eval dataset.
 
 Each archetype knows how to synthesise ONE realistic incident:
   - a metric window (baseline noise + an injected fault pattern) that is fed to

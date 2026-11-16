@@ -1,4 +1,4 @@
-# Requirements for AIRRA Demo Scripts
+# Requirements for AutoSRE Demo Scripts
 #
 # Install with: pip install -r scripts/requirements.txt
 

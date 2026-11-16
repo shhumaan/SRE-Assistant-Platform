@@ -2,16 +2,16 @@ groups:
   - name: ai-platform-anomaly
     interval: 15s
     rules:
-      # Push-based counterpart to AIRRA's own poll-based z-score/EWMA/MAD
+      # Push-based counterpart to AutoSRE's own poll-based z-score/EWMA/MAD
       # ensemble (anomaly_detector.py) -- a deliberately simpler single
       # z-score test per golden signal, evaluated natively by Prometheus
-      # every 15s instead of waiting for AIRRA to ask. Generic across all
+      # every 15s instead of waiting for AutoSRE to ask. Generic across all
       # ai-platform services via `by (service)` grouping rather than one
       # rule per service. See labs/integration/README.md and
       # backend/app/api/v1/webhooks.py for the receiving end.
       #
       # Baseline = avg/stddev of a 10m window ending 1m ago (`offset 1m` on
-      # the subquery), NOT the trailing 10m up to now. Mirrors AIRRA's own
+      # the subquery), NOT the trailing 10m up to now. Mirrors AutoSRE's own
       # anomaly_detector.py, which excludes the current point from its
       # baseline (`baseline_values = all_values[:-1]`) for the same reason:
       # a live anomaly sitting inside its own baseline window inflates that
@@ -22,7 +22,7 @@ groups:
       # a divide-by-near-zero false trigger.
       #
       # `for: 0s` (fires on the first true evaluation, no debounce) --
-      # speed is the entire point of this push path; AIRRA's own 10-minute
+      # speed is the entire point of this push path; AutoSRE's own 10-minute
       # dedup window (shared with the polling path) is what guards against
       # duplicate incidents from a flapping condition, not `for`.
       - alert: AIPlatformLatencyAnomaly

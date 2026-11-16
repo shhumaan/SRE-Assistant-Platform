@@ -87,9 +87,9 @@ async def main():
     except Exception as e:
         print(f"❌ Failed to initialize LLM client: {str(e)}")
         print("\nMake sure your .env file has the correct API keys:")
-        print("  AIRRA_LLM_PROVIDER=openrouter")
-        print("  AIRRA_OPENROUTER_API_KEY=your-key-here")
-        print("  AIRRA_LLM_MODEL=google/gemini-2.0-flash-thinking-exp:free")
+        print("  AUTOSRE_LLM_PROVIDER=openrouter")
+        print("  AUTOSRE_OPENROUTER_API_KEY=your-key-here")
+        print("  AUTOSRE_LLM_MODEL=google/gemini-2.0-flash-thinking-exp:free")
         return 1
 
     # Generate hypotheses

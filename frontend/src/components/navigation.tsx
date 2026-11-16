@@ -3,7 +3,7 @@
 /**
  * Navigation Component
  *
- * Main navigation bar for the AIRRA platform
+ * Main navigation bar for the AutoSRE platform
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,7 +32,7 @@ export function Navigation() {
               <div className="bg-blue-600 rounded-lg p-2">
                 <Activity className="h-6 w-6 text-white" />
               </div>
-              <span className="text-xl font-bold text-gray-900">AIRRA</span>
+              <span className="text-xl font-bold text-gray-900">AutoSRE</span>
             </Link>
 
             <div className="flex items-center gap-1">

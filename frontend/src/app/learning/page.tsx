@@ -78,7 +78,7 @@ export default function LearningPage() {
             <h1 className="text-3xl font-extrabold tracking-tight">AI Learning</h1>
           </div>
           <p className="text-muted-foreground text-sm">
-            AIRRA improves hypothesis confidence over time by learning from operator feedback and incident outcomes.
+            AutoSRE improves hypothesis confidence over time by learning from operator feedback and incident outcomes.
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export default function LearningPage() {
           <CardHeader>
             <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
               <Zap className="h-4 w-4 text-primary" />
-              How AIRRA Learns
+              How AutoSRE Learns
             </CardTitle>
           </CardHeader>
           <CardContent>

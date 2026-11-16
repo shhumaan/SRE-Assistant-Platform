@@ -14,19 +14,19 @@ class Settings(BaseSettings):
     """
     Application settings with environment variable support.
 
-    All settings can be overridden via environment variables with AIRRA_ prefix.
-    Example: AIRRA_DATABASE_URL=postgresql://...
+    All settings can be overridden via environment variables with AUTOSRE_ prefix.
+    Example: AUTOSRE_DATABASE_URL=postgresql://...
     """
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        env_prefix="AIRRA_",
+        env_prefix="AUTOSRE_",
         case_sensitive=False,
     )
 
     # Application
-    app_name: str = "AIRRA Backend"
+    app_name: str = "AutoSRE Backend"
     app_version: str = "0.1.0"
     environment: Literal["development", "staging", "production"] = "development"
     debug: bool = Field(default=False, description="Enable debug mode")
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
         default="",
         description=(
             "Dedicated HMAC secret for signing notification acknowledgement tokens "
-            "(set AIRRA_NOTIFICATION_TOKEN_SECRET). Rotated independently of api_key "
+            "(set AUTOSRE_NOTIFICATION_TOKEN_SECRET). Rotated independently of api_key "
             "so key rotation does not invalidate in-flight acknowledgement links. "
             "Falls back to api_key if empty."
         ),
@@ -55,14 +55,14 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = Field(
-        default="postgresql+asyncpg://airra:airra@localhost:5432/airra",
+        default="postgresql+asyncpg://autosre:autosre@localhost:5432/autosre",
         description="PostgreSQL connection string"
     )
     # ponytail: pool_size+max_overflow is PER PROCESS. backend, celery-worker,
     # celery-analysis, and celery-beat each open their own engine, so worst case
     # is 4 * (pool_size + max_overflow) connections against Postgres. Defaults
     # below cap that at 60, safely under Postgres's default max_connections=100.
-    # Raise via AIRRA_DATABASE_POOL_SIZE if you add more worker processes.
+    # Raise via AUTOSRE_DATABASE_POOL_SIZE if you add more worker processes.
     database_pool_size: int = Field(default=5, ge=1, le=50)
     database_max_overflow: int = Field(default=10, ge=0, le=100)
     database_echo: bool = Field(default=False, description="Log SQL queries")
@@ -82,8 +82,8 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = Field(  # type: ignore[assignment]
         default="",
         description=(
-            "Groq API key (set AIRRA_GROQ_API_KEY). Used when llm_provider='groq'. "
-            "Alternatively, set a Groq key in AIRRA_OPENAI_API_KEY (legacy)."
+            "Groq API key (set AUTOSRE_GROQ_API_KEY). Used when llm_provider='groq'. "
+            "Alternatively, set a Groq key in AUTOSRE_OPENAI_API_KEY (legacy)."
         ),
     )
     llm_model: str = Field(
@@ -95,7 +95,7 @@ class Settings(BaseSettings):
         description=(
             "LLM model for creative generation tasks (AI incident generator). "
             "Defaults to llama-3.1-8b-instant which is on Groq's free tier. "
-            "Override via AIRRA_LLM_GENERATOR_MODEL."
+            "Override via AUTOSRE_LLM_GENERATOR_MODEL."
         ),
     )
     llm_temperature: float = Field(default=0.3, ge=0.0, le=2.0)
@@ -121,7 +121,7 @@ class Settings(BaseSettings):
         ),
     )
     kubernetes_namespace: str = Field(
-        default="airra-lab",
+        default="autosre-lab",
         min_length=1,
         max_length=63,
         description="Namespace used by the Kubernetes Prometheus metric profile.",
@@ -137,7 +137,7 @@ class Settings(BaseSettings):
             "notification-service",
         ],
         description="Services to monitor for anomalies. "
-        "Set via AIRRA_MONITORED_SERVICES as a JSON array.",
+        "Set via AUTOSRE_MONITORED_SERVICES as a JSON array.",
     )
 
     # Incident Detection
@@ -195,7 +195,7 @@ class Settings(BaseSettings):
             "is skipped and the past incident's resolution is reused. "
             "Composite = 0.5×vector_similarity + 0.3×service_match + 0.2×metric_overlap. "
             "Default 0.75 requires strong agreement across all three signals. "
-            "Set AIRRA_SIMILARITY_SKIP_THRESHOLD to tune."
+            "Set AUTOSRE_SIMILARITY_SKIP_THRESHOLD to tune."
         ),
     )
 
@@ -216,7 +216,7 @@ class Settings(BaseSettings):
             "Seconds to wait after action execution before sampling Prometheus metrics "
             "for post-action verification. Production should be 120+; 30s is suitable "
             "for demo environments where scrape intervals are short. "
-            "Set AIRRA_VERIFICATION_STABILIZATION_SECONDS to override."
+            "Set AUTOSRE_VERIFICATION_STABILIZATION_SECONDS to override."
         ),
     )
 
@@ -225,7 +225,7 @@ class Settings(BaseSettings):
         default="change-me-in-production-use-openssl-rand-hex-32",
         description=(
             "Secret key for signing JWT tokens. "
-            "Set AIRRA_JWT_SECRET_KEY to a strong random value in production: "
+            "Set AUTOSRE_JWT_SECRET_KEY to a strong random value in production: "
             "openssl rand -hex 32"
         ),
     )
@@ -246,7 +246,7 @@ class Settings(BaseSettings):
         ge=0,
         description=(
             "Maximum tokens per model per day across all LLM calls. "
-            "0 = unlimited. Set AIRRA_DAILY_TOKEN_BUDGET to enforce a limit. "
+            "0 = unlimited. Set AUTOSRE_DAILY_TOKEN_BUDGET to enforce a limit. "
             "When the budget is hit, analysis tasks are rejected until midnight UTC."
         ),
     )
@@ -282,8 +282,8 @@ class Settings(BaseSettings):
         default=False,
         description=(
             "Enable OpenTelemetry distributed tracing. "
-            "Set AIRRA_OTEL_ENABLED=true in docker-compose to activate. "
-            "Traces are exported via OTLP gRPC to AIRRA_OTEL_ENDPOINT."
+            "Set AUTOSRE_OTEL_ENABLED=true in docker-compose to activate. "
+            "Traces are exported via OTLP gRPC to AUTOSRE_OTEL_ENDPOINT."
         ),
     )
     otel_endpoint: str = Field(
@@ -330,7 +330,7 @@ class Settings(BaseSettings):
         description="SMTP authentication password (app-specific password for Gmail)"
     )
     smtp_from_email: str = Field(
-        default="airra-alerts@example.com",
+        default="autosre-alerts@example.com",
         description="From address for outgoing emails"
     )
     smtp_use_tls: bool = Field(
@@ -347,11 +347,11 @@ class Settings(BaseSettings):
         default="",
         description=(
             "Slack Incoming Webhook URL for incident notifications. "
-            "Set AIRRA_SLACK_WEBHOOK_URL to enable. Empty = disabled (simulation mode)."
+            "Set AUTOSRE_SLACK_WEBHOOK_URL to enable. Empty = disabled (simulation mode)."
         ),
     )
     alertmanager_webhook_token: str = Field(
-        default="airra-alertmanager-webhook-dev-secret",
+        default="autosre-alertmanager-webhook-dev-secret",
         description=(
             "Shared secret Prometheus Alertmanager must present as a Bearer "
             "token when calling POST /api/v1/webhooks/alertmanager. Must match "

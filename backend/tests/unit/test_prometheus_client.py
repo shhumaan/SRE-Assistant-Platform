@@ -83,15 +83,15 @@ class TestPrometheusClient:
             mock_query.assert_called()
 
     def test_kubernetes_profile_queries_real_workload_metrics(self, monkeypatch):
-        """The cluster profile must never fall back to AIRRA's demo gauges."""
+        """The cluster profile must never fall back to AutoSRE's demo gauges."""
         monkeypatch.setattr(settings, "prometheus_metric_profile", "kubernetes")
-        monkeypatch.setattr(settings, "kubernetes_namespace", "airra-lab")
+        monkeypatch.setattr(settings, "kubernetes_namespace", "autosre-lab")
         queries = PrometheusClient._queries_for_profile("payment-service")
 
         assert "pod_restart_count" in queries
         assert "kube_pod_container_status_restarts_total" in queries["pod_restart_count"]
         assert "http_requests_total" in queries["error_rate"]
-        assert "airra_demo" not in " ".join(queries.values())
+        assert "autosre_demo" not in " ".join(queries.values())
 
     async def test_aggregate_query_keeps_logical_metric_name(self, monkeypatch):
         monkeypatch.setattr(settings, "prometheus_metric_profile", "kubernetes")

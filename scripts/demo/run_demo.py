@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AIRRA Incident Simulator Demo Script.
+AutoSRE Incident Simulator Demo Script.
 
 Beautiful CLI demo for running incident scenarios with real-time updates.
 
@@ -101,7 +101,7 @@ def display_scenarios_list(scenarios):
     console.print()
     console.print(
         Panel.fit(
-            "[bold cyan]AIRRA Incident Simulator[/bold cyan]\n"
+            "[bold cyan]AutoSRE Incident Simulator[/bold cyan]\n"
             "[dim]Pre-packaged realistic incident scenarios for demos and testing[/dim]",
             border_style="cyan",
         )
@@ -404,7 +404,7 @@ async def interactive_mode():
 
 async def main():
     parser = argparse.ArgumentParser(
-        description="AIRRA Incident Simulator Demo",
+        description="AutoSRE Incident Simulator Demo",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

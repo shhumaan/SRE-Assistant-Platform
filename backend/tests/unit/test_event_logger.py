@@ -153,7 +153,7 @@ class TestEventLoggerConvenienceMethods:
             top_confidence=0.87,
         )
         assert event.event_type == IncidentEventType.HYPOTHESES_GENERATED
-        assert event.actor == "airra-bot"
+        assert event.actor == "autosre-bot"
         assert "3" in event.description
         assert event.event_metadata["count"] == 3
         assert event.event_metadata["top_confidence"] == 0.87

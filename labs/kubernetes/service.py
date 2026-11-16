@@ -1,8 +1,8 @@
 """Small, dependency-backed workload used only by the local Kubernetes lab.
 
-It is intentionally not part of AIRRA.  It emits conventional Prometheus
+It is intentionally not part of AutoSRE.  It emits conventional Prometheus
 metrics while making real HTTP, Redis and PostgreSQL calls, so faults originate
-in a running cluster rather than AIRRA's synthetic metric generator.
+in a running cluster rather than AutoSRE's synthetic metric generator.
 """
 import os
 import sys

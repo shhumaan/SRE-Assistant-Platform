@@ -1,12 +1,12 @@
 # One-shot Job that runs 'alembic upgrade head' before the backend starts.
-# Re-run on each deploy: kubectl delete job airra-db-migrate -n airra && kubectl apply -f k8s/db-migrate-job.yaml
+# Re-run on each deploy: kubectl delete job autosre-db-migrate -n autosre && kubectl apply -f k8s/db-migrate-job.yaml
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: airra-db-migrate
-  namespace: airra
+  name: autosre-db-migrate
+  namespace: autosre
   labels:
-    app: airra-db-migrate
+    app: autosre-db-migrate
 spec:
   ttlSecondsAfterFinished: 300
   backoffLimit: 3
@@ -15,11 +15,11 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migrate
-          image: ghcr.io/YOUR_ORG/airra-backend:latest
+          image: ghcr.io/YOUR_ORG/autosre-backend:latest
           imagePullPolicy: Always
           command: ["alembic", "upgrade", "head"]
           envFrom:
             - configMapRef:
-                name: airra-config
+                name: autosre-config
             - secretRef:
-                name: airra-secrets
+                name: autosre-secrets

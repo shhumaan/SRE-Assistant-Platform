@@ -5,10 +5,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: airra-celery-beat
-  namespace: airra
+  name: autosre-celery-beat
+  namespace: autosre
   labels:
-    app: airra-celery-beat
+    app: autosre-celery-beat
 spec:
   replicas: 1
   # Recreate (not RollingUpdate) prevents an overlap window where two beat
@@ -17,15 +17,15 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: airra-celery-beat
+      app: autosre-celery-beat
   template:
     metadata:
       labels:
-        app: airra-celery-beat
+        app: autosre-celery-beat
     spec:
       containers:
         - name: celery-beat
-          image: ghcr.io/YOUR_ORG/airra-backend:latest
+          image: ghcr.io/YOUR_ORG/autosre-backend:latest
           imagePullPolicy: Always
           command:
             - celery
@@ -35,9 +35,9 @@ spec:
             - --loglevel=info
           envFrom:
             - configMapRef:
-                name: airra-config
+                name: autosre-config
             - secretRef:
-                name: airra-secrets
+                name: autosre-secrets
           livenessProbe:
             exec:
               command: ["pgrep", "-f", "celery.*beat"]

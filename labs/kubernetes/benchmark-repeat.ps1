@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Runs benchmark-run.ps1 N times against the airra-lab kind cluster, resets
+  Runs benchmark-run.ps1 N times against the autosre-lab kind cluster, resets
   state between runs, and aggregates per-stage timing into a Stage/Time table.
 #>
 [CmdletBinding()]
@@ -73,9 +73,9 @@ $jsonPath = Join-Path $OutDir "$stamp-summary.json"
 
 $mdPath = Join-Path $OutDir "$stamp-summary.md"
 @"
-# AIRRA MTTD/MTTR-by-stage benchmark - $stamp
+# AutoSRE MTTD/MTTR-by-stage benchmark - $stamp
 
-Kind lab (``airra-lab``), ``crashloop`` fault on ``payment-service``, $($runRecords.Count) runs, $($successful.Count) successful ($($successRate * 100)%).
+Kind lab (``autosre-lab``), ``crashloop`` fault on ``payment-service``, $($runRecords.Count) runs, $($successful.Count) successful ($($successRate * 100)%).
 Execution mode observed: **$($summary.execution_mode_observed)**.
 
 | Stage | Mean T+ | Median T+ | Min | Max | Stdev | n |

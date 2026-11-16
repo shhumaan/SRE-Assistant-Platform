@@ -8,7 +8,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AIRRA - Autonomous Incident Response",
+  title: "AutoSRE - Autonomous Incident Response",
   description: "Intelligent incident management platform powered by AI",
 };
 

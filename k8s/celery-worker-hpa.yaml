@@ -1,13 +1,13 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: airra-celery-worker-hpa
-  namespace: airra
+  name: autosre-celery-worker-hpa
+  namespace: autosre
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: airra-celery-worker
+    name: autosre-celery-worker
   minReplicas: 2
   maxReplicas: 8
   metrics:

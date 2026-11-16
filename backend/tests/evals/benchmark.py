@@ -1,5 +1,5 @@
 """
-AIRRA end-to-end eval benchmark.
+AutoSRE end-to-end eval benchmark.
 
 Runs the real perception / reasoning / decision components over the synthetic
 incident corpus (tests/evals/dataset/incidents.jsonl) and reports how well each
@@ -37,9 +37,9 @@ BACKEND_ROOT = Path(__file__).parent.parent.parent
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-os.environ.setdefault("AIRRA_API_KEY", "eval-harness-key")
-os.environ.setdefault("AIRRA_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
-os.environ.setdefault("AIRRA_REDIS_URL", "redis://localhost:6379/0")
+os.environ.setdefault("AUTOSRE_API_KEY", "eval-harness-key")
+os.environ.setdefault("AUTOSRE_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+os.environ.setdefault("AUTOSRE_REDIS_URL", "redis://localhost:6379/0")
 
 from app.core.decision.action_selector import ActionSelector  # noqa: E402
 from app.core.perception.anomaly_detector import AnomalyDetector  # noqa: E402
@@ -429,7 +429,7 @@ def run(rows: list[dict], with_retrieval: bool) -> Benchmark:
 
 def _print(bm: Benchmark) -> None:
     d, dg, rm, rt = bm.detection, bm.diagnosis, bm.remediation, bm.retrieval
-    print("\nAIRRA Benchmark")
+    print("\nAutoSRE Benchmark")
     print("=" * 60)
     print(f"corpus: {bm.system['incidents']} incidents\n")
 

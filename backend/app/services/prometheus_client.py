@@ -215,18 +215,18 @@ class PrometheusClient:
         """Return PromQL appropriate for the configured telemetry source.
 
         The 'demo' profile queries the synthetic Gauge metrics exposed at
-        /demo/metrics (scraped by the 'airra-demo-services' job, 15 s interval);
+        /demo/metrics (scraped by the 'autosre-demo-services' job, 15 s interval);
         Gauges work directly with query_range, no rate() wrapper. The
         'kubernetes' profile queries real instrumented-workload metrics and
         never touches the demo gauges.
         """
         if settings.prometheus_metric_profile == "demo":
             return {
-                "request_rate": f'airra_demo_request_rate{{service="{service_name}"}}',
-                "error_rate": f'airra_demo_error_rate{{service="{service_name}"}}',
-                "latency_p95": f'airra_demo_latency_p95{{service="{service_name}"}}',
-                "cpu_usage": f'airra_demo_cpu_usage{{service="{service_name}"}}',
-                "memory_usage": f'airra_demo_memory_bytes{{service="{service_name}"}}',
+                "request_rate": f'autosre_demo_request_rate{{service="{service_name}"}}',
+                "error_rate": f'autosre_demo_error_rate{{service="{service_name}"}}',
+                "latency_p95": f'autosre_demo_latency_p95{{service="{service_name}"}}',
+                "cpu_usage": f'autosre_demo_cpu_usage{{service="{service_name}"}}',
+                "memory_usage": f'autosre_demo_memory_bytes{{service="{service_name}"}}',
             }
 
         namespace = settings.kubernetes_namespace

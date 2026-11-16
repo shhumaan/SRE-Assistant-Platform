@@ -1,7 +1,7 @@
 function Get-FirstTelemetryChange {
     param(
         [string]$PrometheusUrl = 'http://localhost:9091',
-        [string]$Query = 'sum(kube_pod_container_status_restarts_total{namespace="airra-lab",pod=~"payment-service-.*"})',
+        [string]$Query = 'sum(kube_pod_container_status_restarts_total{namespace="autosre-lab",pod=~"payment-service-.*"})',
         [double]$BaselineValue,
         [DateTime]$StartTime,
         [int]$TimeoutSec = 90,

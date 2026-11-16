@@ -2,7 +2,7 @@
 Operator feedback loop for continuous improvement.
 
 Senior Engineering Note:
-- AIRRA will make mistakes - that's expected
+- AutoSRE will make mistakes - that's expected
 - Operators should be able to:
   1. Mark hypotheses as incorrect (with correct root cause)
   2. Mark actions as inappropriate (with better action)
@@ -33,14 +33,14 @@ class FeedbackType(str, Enum):
     HYPOTHESIS_CORRECT = "hypothesis_correct"  # Confirmed correct
     ACTION_INAPPROPRIATE = "action_inappropriate"  # Wrong action chosen
     ACTION_SUCCESSFUL = "action_successful"  # Action worked well
-    INCIDENT_RESOLVED = "incident_resolved"  # Incident resolved (by AIRRA or human)
+    INCIDENT_RESOLVED = "incident_resolved"  # Incident resolved (by AutoSRE or human)
     INCIDENT_ESCALATED = "incident_escalated"  # Required human intervention
     GENERAL_COMMENT = "general_comment"  # Free-form feedback
 
 
 @dataclass
 class OperatorFeedback:
-    """Operator feedback on AIRRA's decisions."""
+    """Operator feedback on AutoSRE's decisions."""
 
     feedback_id: str
     timestamp: datetime
@@ -51,11 +51,11 @@ class OperatorFeedback:
     feedback_type: FeedbackType
     feedback_text: str  # Human explanation
 
-    # What AIRRA decided
-    airra_hypothesis_category: str | None = None
-    airra_hypothesis_description: str | None = None
-    airra_confidence: float | None = None
-    airra_action_type: ActionType | None = None
+    # What AutoSRE decided
+    autosre_hypothesis_category: str | None = None
+    autosre_hypothesis_description: str | None = None
+    autosre_confidence: float | None = None
+    autosre_action_type: ActionType | None = None
 
     # Operator corrections
     correct_hypothesis_category: str | None = None
@@ -64,7 +64,7 @@ class OperatorFeedback:
 
     # Outcome
     incident_resolved: bool = False
-    resolution_method: str | None = None  # "airra_action", "manual", "self_healed"
+    resolution_method: str | None = None  # "autosre_action", "manual", "self_healed"
     time_to_resolution_seconds: float | None = None
 
     # Tags for analysis
@@ -98,7 +98,7 @@ class OperatorFeedbackCollector:
     Collect and analyze operator feedback.
 
     This creates a learning loop:
-    1. AIRRA makes decisions
+    1. AutoSRE makes decisions
     2. Operators provide feedback
     3. Feedback stored for analysis
     4. Future: Use feedback to improve models/formulas
@@ -138,8 +138,8 @@ class OperatorFeedbackCollector:
             # Convert enums to strings
             if feedback.feedback_type:
                 feedback_dict["feedback_type"] = feedback.feedback_type.value
-            if feedback.airra_action_type:
-                feedback_dict["airra_action_type"] = feedback.airra_action_type.value
+            if feedback.autosre_action_type:
+                feedback_dict["autosre_action_type"] = feedback.autosre_action_type.value
             if feedback.correct_action_type:
                 feedback_dict["correct_action_type"] = feedback.correct_action_type.value
 
@@ -171,9 +171,9 @@ class OperatorFeedbackCollector:
                     # Convert string enums back to enum types
                     if "feedback_type" in data:
                         data["feedback_type"] = FeedbackType(data["feedback_type"])
-                    if "airra_action_type" in data and data["airra_action_type"]:
-                        data["airra_action_type"] = ActionType(
-                            data["airra_action_type"]
+                    if "autosre_action_type" in data and data["autosre_action_type"]:
+                        data["autosre_action_type"] = ActionType(
+                            data["autosre_action_type"]
                         )
                     if "correct_action_type" in data and data["correct_action_type"]:
                         data["correct_action_type"] = ActionType(
@@ -285,20 +285,20 @@ class OperatorFeedbackCollector:
 
         mistake_counts: dict[tuple[str, str], int] = {}
         for feedback in incorrect_hypotheses:
-            if feedback.airra_hypothesis_category:
+            if feedback.autosre_hypothesis_category:
                 key = (
-                    feedback.airra_hypothesis_category,
+                    feedback.autosre_hypothesis_category,
                     feedback.correct_hypothesis_category or "unknown",
                 )
                 mistake_counts[key] = mistake_counts.get(key, 0) + 1
 
         common_mistakes = [
             {
-                "airra_said": airra_cat,
+                "autosre_said": autosre_cat,
                 "actually_was": correct_cat,
                 "count": count,
             }
-            for (airra_cat, correct_cat), count in sorted(
+            for (autosre_cat, correct_cat), count in sorted(
                 mistake_counts.items(), key=lambda x: x[1], reverse=True
             )[:5]
         ]
@@ -321,7 +321,7 @@ class OperatorFeedbackCollector:
         if common_mistakes:
             top_mistake = common_mistakes[0]
             improvement_suggestions.append(
-                f"Most common mistake: Saying '{top_mistake['airra_said']}' "
+                f"Most common mistake: Saying '{top_mistake['autosre_said']}' "
                 f"when it's actually '{top_mistake['actually_was']}' "
                 f"({top_mistake['count']} times). Add detection logic."
             )
@@ -395,7 +395,7 @@ class OperatorFeedbackCollector:
             lines.append("-" * 60)
             for mistake in summary.common_mistakes:
                 lines.append(
-                    f"  AIRRA: '{mistake['airra_said']}' → "
+                    f"  AutoSRE: '{mistake['autosre_said']}' → "
                     f"Actually: '{mistake['actually_was']}' "
                     f"({mistake['count']} times)"
                 )
@@ -428,8 +428,8 @@ class OperatorFeedbackCollector:
             # Convert enums to strings
             if record.feedback_type:
                 record_dict["feedback_type"] = record.feedback_type.value
-            if record.airra_action_type:
-                record_dict["airra_action_type"] = record.airra_action_type.value
+            if record.autosre_action_type:
+                record_dict["autosre_action_type"] = record.autosre_action_type.value
             if record.correct_action_type:
                 record_dict["correct_action_type"] = record.correct_action_type.value
 

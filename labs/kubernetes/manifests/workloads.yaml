@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: airra-lab
+  name: autosre-lab
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: lab-config
-  namespace: airra-lab
+  namespace: autosre-lab
 data:
   DATABASE_URL: postgresql://lab:lab@postgres:5432/lab
   REDIS_URL: redis://redis:6379/0
@@ -16,7 +16,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api-service
-  namespace: airra-lab
+  namespace: autosre-lab
 spec:
   replicas: 2
   selector: {matchLabels: {service: api-service}}
@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: api-service
-          image: airra-lab-service:local
+          image: autosre-lab-service:local
           imagePullPolicy: IfNotPresent
           env:
             - {name: SERVICE_NAME, value: api-service}
@@ -37,12 +37,12 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: api-service, namespace: airra-lab}
+metadata: {name: api-service, namespace: autosre-lab}
 spec: {selector: {service: api-service}, ports: [{port: 8080, targetPort: 8080}]}
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: order-service, namespace: airra-lab}
+metadata: {name: order-service, namespace: autosre-lab}
 spec:
   replicas: 2
   selector: {matchLabels: {service: order-service}}
@@ -53,7 +53,7 @@ spec:
     spec:
       containers:
         - name: order-service
-          image: airra-lab-service:local
+          image: autosre-lab-service:local
           imagePullPolicy: IfNotPresent
           env: [{name: SERVICE_NAME, value: order-service}]
           envFrom: [{configMapRef: {name: lab-config}}]
@@ -62,12 +62,12 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: order-service, namespace: airra-lab}
+metadata: {name: order-service, namespace: autosre-lab}
 spec: {selector: {service: order-service}, ports: [{port: 8080, targetPort: 8080}]}
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: payment-service, namespace: airra-lab}
+metadata: {name: payment-service, namespace: autosre-lab}
 spec:
   replicas: 2
   selector: {matchLabels: {service: payment-service}}
@@ -78,7 +78,7 @@ spec:
     spec:
       containers:
         - name: payment-service
-          image: airra-lab-service:local
+          image: autosre-lab-service:local
           imagePullPolicy: IfNotPresent
           env: [{name: SERVICE_NAME, value: payment-service}]
           envFrom: [{configMapRef: {name: lab-config}}]
@@ -87,12 +87,12 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: payment-service, namespace: airra-lab}
+metadata: {name: payment-service, namespace: autosre-lab}
 spec: {selector: {service: payment-service}, ports: [{port: 8080, targetPort: 8080}]}
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: postgres, namespace: airra-lab}
+metadata: {name: postgres, namespace: autosre-lab}
 spec:
   replicas: 1
   selector: {matchLabels: {service: postgres}}
@@ -107,12 +107,12 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: postgres, namespace: airra-lab}
+metadata: {name: postgres, namespace: autosre-lab}
 spec: {selector: {service: postgres}, ports: [{port: 5432, targetPort: 5432}]}
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: redis, namespace: airra-lab}
+metadata: {name: redis, namespace: autosre-lab}
 spec:
   replicas: 1
   selector: {matchLabels: {service: redis}}
@@ -122,12 +122,12 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: redis, namespace: airra-lab}
+metadata: {name: redis, namespace: autosre-lab}
 spec: {selector: {service: redis}, ports: [{port: 6379, targetPort: 6379}]}
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: load-generator, namespace: airra-lab}
+metadata: {name: load-generator, namespace: autosre-lab}
 spec:
   replicas: 1
   selector: {matchLabels: {app: load-generator}}
