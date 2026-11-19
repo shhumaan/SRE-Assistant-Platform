@@ -25,6 +25,15 @@ spec:
             # Points to the in-cluster backend Service
             - name: NEXT_PUBLIC_API_URL
               value: "http://autosre-backend.autosre.svc.cluster.local"
+            # The server-side proxy (src/app/api/[...path]/route.ts) reads these two.
+            # Without BACKEND_API_URL it calls localhost, which is the pod itself.
+            - name: BACKEND_API_URL
+              value: "http://autosre-backend.autosre.svc.cluster.local"
+            - name: BACKEND_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: autosre-secrets
+                  key: AUTOSRE_API_KEY
           readinessProbe:
             httpGet:
               path: /

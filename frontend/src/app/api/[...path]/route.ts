@@ -6,7 +6,7 @@
  *
  * Features:
  * - Request ID tracing for distributed debugging
- * - Exponential backoff retry for transient failures (502/503/504)
+ * - Exponential backoff retry for transient failures (502/503/504), GET only
  * - Error handling with proper status code forwarding
  *
  * Usage: Frontend makes requests to /api/* instead of direct backend calls
@@ -30,30 +30,30 @@ function generateRequestId(): string {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return handleRequest(request, params, 'GET');
+  return handleRequest(request, await params, 'GET');
 }
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return handleRequest(request, params, 'POST');
+  return handleRequest(request, await params, 'POST');
 }
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return handleRequest(request, params, 'PATCH');
+  return handleRequest(request, await params, 'PATCH');
 }
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
-  return handleRequest(request, params, 'DELETE');
+  return handleRequest(request, await params, 'DELETE');
 }
 
 async function handleRequest(
@@ -86,7 +86,10 @@ async function handleRequest(
       body = await request.text();
     }
 
-    // Retry logic with exponential backoff
+    // Retry logic with exponential backoff.
+    // Only GET is retried. POST/PATCH/DELETE are not idempotent: a retried
+    // POST /actions/{id}/execute could run the same action twice.
+    const canRetry = method === 'GET';
     let lastError: Error | null = null;
     let response: Response | null = null;
 
@@ -100,7 +103,7 @@ async function handleRequest(
         });
 
         // Check if we should retry based on status code
-        if (attempt < MAX_RETRIES && RETRY_STATUS_CODES.includes(response.status)) {
+        if (canRetry && attempt < MAX_RETRIES && RETRY_STATUS_CODES.includes(response.status)) {
           const delay = RETRY_DELAYS[attempt];
           if (process.env.NODE_ENV !== 'production') {
             console.warn(`[API Proxy] Retry attempt ${attempt + 1}/${MAX_RETRIES} after ${delay}ms (status: ${response.status})`);
@@ -115,7 +118,7 @@ async function handleRequest(
         lastError = fetchError instanceof Error ? fetchError : new Error('Unknown fetch error');
 
         // Retry on network errors (except on last attempt)
-        if (attempt < MAX_RETRIES) {
+        if (canRetry && attempt < MAX_RETRIES) {
           const delay = RETRY_DELAYS[attempt];
           if (process.env.NODE_ENV !== 'production') {
             console.warn(`[API Proxy] Network error, retry ${attempt + 1}/${MAX_RETRIES} after ${delay}ms: ${lastError.message}`);

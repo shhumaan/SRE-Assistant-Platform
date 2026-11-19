@@ -10,8 +10,10 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Python build dirs only. `lib/` used to match frontend/src/lib too, which hid
+# the frontend API client and broke the build.
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -75,7 +77,6 @@ dmypy.json
 !.env.example
 
 # Docker
-.dockerignore
 
 # Logs
 logs/
@@ -86,8 +87,7 @@ logs/
 Thumbs.db
 
 # Project specific
-backend/alembic/versions/*.py
-!backend/alembic/versions/__init__.py
+# Alembic migrations ARE tracked (docker-compose db-migrate and k8s need them).
 CLAUDE.md
 
 # Celery Beat's persistent scheduler state (local shelve file, rewritten on
@@ -98,6 +98,9 @@ backend/celerybeat-schedule
 docs/
 *.md
 !README.md
+!CHANGELOG.md
+# plan/ and review/ are NOT tracked on purpose: they list exploitable weaknesses.
+# Add "!plan/" and "!review/" here only if the repository is private.
 
 # Eval run outputs (the dataset corpus is committed; per-run reports are not)
 backend/tests/evals/dataset/report.json

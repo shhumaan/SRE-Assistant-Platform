@@ -235,6 +235,9 @@ services:
     container_name: autosre-frontend
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:8000
+      # Server-side proxy (src/app/api/[...path]/route.ts) runs INSIDE this
+      # container, where "localhost" is the container itself. Use the service name.
+      BACKEND_API_URL: http://backend:8000
       BACKEND_API_KEY: ${AUTOSRE_API_KEY}
     ports:
       - "3000:3000"

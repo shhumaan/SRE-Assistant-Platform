@@ -52,6 +52,8 @@ export interface Incident {
   resolved_at: string | null;
   resolution_time_seconds: number | null;
   resolution_summary: string | null;
+  /** Not returned by the backend today (the root cause lives in the postmortem). */
+  root_cause?: string | null;
   assigned_engineer_id: string | null;
   detection_source: string;
   metrics_snapshot: Record<string, any>;

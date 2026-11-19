@@ -1,0 +1,14 @@
+# Keep host-only files out of the image.
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+htmlcov
+.coverage
+*.db
+.env
+data/

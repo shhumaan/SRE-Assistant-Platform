@@ -5,14 +5,10 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
   },
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/:path*`,
-      },
-    ];
-  },
+  // No `rewrites()` for /api/*. The route handler src/app/api/[...path]/route.ts
+  // is the proxy: it adds the /v1 prefix and the API key on the server. A rewrite
+  // runs BEFORE that route in Next.js, so it would bypass it: calls would reach the
+  // backend without /v1 (404) and without the key.
 };
 
 module.exports = nextConfig;

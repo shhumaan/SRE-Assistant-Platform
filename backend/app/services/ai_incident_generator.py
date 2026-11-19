@@ -103,8 +103,10 @@ class AIIncidentGenerator:
                         response = await llm_client.generate(
                             prompt=prompt,
                             system_prompt="You are a senior SRE writing realistic incident drills for training and demos. Write like a page at 3 a.m.: short sentences, symptom first, specific numbers, no filler.",
-                            temperature=0.9,  # Higher creativity for varied incidents
-                            max_tokens=500,
+                            temperature=0.9,  # Higher creativity for varied incidents (ignored by Claude)
+                            # Claude counts thinking tokens toward max_tokens, so 500
+                            # could be used up before any text. Leave room.
+                            max_tokens=1500,
                         )
 
                         # Parse LLM response and create incident

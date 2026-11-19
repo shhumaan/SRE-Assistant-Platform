@@ -26,6 +26,12 @@ from app.models.action import Action  # noqa: F401
 from app.models.engineer import Engineer  # noqa: F401
 from app.models.engineer_review import EngineerReview  # noqa: F401
 from app.models.incident_pattern import IncidentPattern  # noqa: F401
+from app.models.audit_log import AgentAuditLog  # noqa: F401
+from app.models.incident_event import IncidentEvent  # noqa: F401
+from app.models.notification import Notification  # noqa: F401
+from app.models.on_call_schedule import OnCallSchedule  # noqa: F401
+from app.models.postmortem import Postmortem  # noqa: F401
+from app.models.user import User  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

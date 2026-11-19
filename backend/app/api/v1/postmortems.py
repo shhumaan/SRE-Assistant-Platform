@@ -66,7 +66,20 @@ async def get_incident_timeline(
 
     return IncidentTimeline(
         incident_id=incident_id,
-        events=[TimelineEvent.model_validate(e) for e in events],
+        # Map by hand: the model calls these fields `event_metadata` and
+        # `created_at`, the API calls them `metadata` and `timestamp`. (On a
+        # SQLAlchemy model, `.metadata` is the table registry, not event data.)
+        events=[
+            TimelineEvent(
+                id=e.id,
+                event_type=e.event_type.value,
+                description=e.description,
+                actor=e.actor,
+                metadata=e.event_metadata or {},
+                timestamp=e.created_at,
+            )
+            for e in events
+        ],
         total_events=len(events),
         duration_minutes=duration_minutes,
     )

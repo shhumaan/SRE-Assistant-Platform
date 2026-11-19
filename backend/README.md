@@ -261,8 +261,9 @@ All configuration is via environment variables with the `AUTOSRE_` prefix.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `AUTOSRE_LLM_PROVIDER` | `anthropic` | LLM provider (`anthropic` or `openai`) |
-| `AUTOSRE_LLM_MODEL` | `claude-3-5-sonnet-20241022` | Model identifier |
+| `AUTOSRE_LLM_PROVIDER` | `anthropic` | LLM provider (`anthropic`, `openai`, `groq` or `openrouter`) |
+| `AUTOSRE_LLM_MODEL` | `claude-haiku-5-5` | Model identifier. Cheapest current Claude model. |
+| `AUTOSRE_LLM_EFFORT` | `low` | Anthropic only: how much the model thinks (`low`, `medium`, `high`). Higher costs more. |
 | `AUTOSRE_ANOMALY_THRESHOLD_SIGMA` | `3.0` | Z-score threshold for anomalies |
 | `AUTOSRE_CONFIDENCE_THRESHOLD_HIGH` | `0.8` | High confidence threshold |
 | `AUTOSRE_DRY_RUN_MODE` | `true` | Enable dry-run (safe testing) |

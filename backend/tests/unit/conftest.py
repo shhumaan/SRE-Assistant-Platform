@@ -385,7 +385,8 @@ def mock_anthropic_response():
     mock_response = Mock()
     mock_response.content = [mock_content]
     mock_response.usage = mock_usage
-    mock_response.model = "claude-3-5-sonnet-20241022"
+    mock_response.stop_reason = "end_turn"
+    mock_response.model = "claude-haiku-5-5"
 
     return mock_response
 

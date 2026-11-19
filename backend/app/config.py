@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # Application
     app_name: str = "AutoSRE Backend"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     environment: Literal["development", "staging", "production"] = "development"
     debug: bool = Field(default=False, description="Enable debug mode")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
@@ -87,8 +87,21 @@ class Settings(BaseSettings):
         ),
     )
     llm_model: str = Field(
-        default="claude-3-5-sonnet-20241022",
-        description="LLM model for reasoning tasks (hypothesis analysis, structured output)"
+        default="claude-haiku-5-5",
+        description=(
+            "LLM model for reasoning tasks (hypothesis analysis, structured output). "
+            "Defaults to claude-haiku-5-5, the cheapest current Claude model. "
+            "Override via AUTOSRE_LLM_MODEL."
+        ),
+    )
+    llm_effort: Literal["low", "medium", "high"] = Field(
+        default="low",
+        description=(
+            "How much the Anthropic model thinks before it answers "
+            "(AUTOSRE_LLM_EFFORT). 'low' costs least. Raise it to 'medium' or "
+            "'high' only if the hypothesis quality needs it. Ignored by the "
+            "openai, groq and openrouter providers."
+        ),
     )
     llm_generator_model: str = Field(
         default="llama-3.1-8b-instant",
@@ -98,8 +111,17 @@ class Settings(BaseSettings):
             "Override via AUTOSRE_LLM_GENERATOR_MODEL."
         ),
     )
-    llm_temperature: float = Field(default=0.3, ge=0.0, le=2.0)
-    llm_max_tokens: int = Field(default=4096, ge=100, le=8192)
+    llm_temperature: float = Field(
+        default=0.3,
+        ge=0.0,
+        le=2.0,
+        description=(
+            "Sampling temperature for the openai, groq and openrouter providers. "
+            "The Anthropic API no longer accepts it, so AnthropicClient ignores it."
+        ),
+    )
+    # Thinking tokens count toward max_tokens on Claude, so leave room for them.
+    llm_max_tokens: int = Field(default=8192, ge=100, le=8192)
     llm_timeout: int = Field(default=60, ge=10, le=300, description="Timeout in seconds")
 
     # Prometheus

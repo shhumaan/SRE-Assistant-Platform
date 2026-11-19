@@ -54,6 +54,22 @@ class IncidentUpdate(BaseModel):
     resolution_time_seconds: int | None = Field(None, ge=0)
 
 
+class IncidentEscalateRequest(BaseModel):
+    """Body of POST /incidents/{id}/escalate."""
+
+    reason: str = Field(..., min_length=1, max_length=1000)
+    priority: IncidentSeverity | None = Field(
+        None, description="Optional new severity for the escalated incident"
+    )
+
+
+class IncidentFeedbackRequest(BaseModel):
+    """Body of POST /incidents/{id}/feedback."""
+
+    feedback_text: str = Field(..., min_length=1, max_length=2000)
+    feedback_type: str = Field("suggestion", max_length=50)
+
+
 class IncidentResponse(IncidentBase):
     """Schema for incident responses."""
 

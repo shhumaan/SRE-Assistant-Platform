@@ -83,6 +83,20 @@ class BudgetExceededError(Exception):
     """Raised when the daily token budget for a model is exhausted."""
 
 
+class LLMRefusalError(Exception):
+    """Raised when the model declines a request (stop_reason == "refusal").
+
+    The API returns HTTP 200 for a refusal, so the SDK does not raise. Retrying
+    the same prompt does not help. The caller must change the request or hand the
+    incident to a person. ``category`` is the API's stop_details category
+    (for example "cyber" or "general_harms"), or None if the API gave none.
+    """
+
+    def __init__(self, message: str, category: str | None = None):
+        super().__init__(message)
+        self.category = category
+
+
 def _extract_first_json_object(text: str) -> str | None:
     """
     Extract the first complete JSON object from text using bracket counting.
@@ -196,6 +210,9 @@ class LLMResponse(BaseModel):
     completion_tokens: int
     total_tokens: int
     model: str
+    # Why generation stopped ("end_turn", "max_tokens", ...). None for providers
+    # that do not report it, and for responses cached before this field existed.
+    stop_reason: str | None = None
 
 
 class LLMCache:
@@ -364,20 +381,33 @@ class LLMClient(ABC):
         pass
 
 
+# Cheapest current Claude model. Used when the configured model is not a Claude model.
+_DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5"
+
+
 class AnthropicClient(LLMClient):
-    """Claude API client with async support."""
+    """Claude API client with async support.
+
+    Notes for current Claude models:
+    - ``temperature`` is kept on the interface (the cache and the other
+      providers use it) but is never sent: the Anthropic API rejects it.
+    - ``effort`` controls how much the model thinks. It is the cost lever.
+    - Thinking tokens count toward ``max_tokens``, so the default is generous.
+    """
 
     def __init__(
         self,
         api_key: str,
-        model: str = "claude-3-5-sonnet-20241022",
+        model: str = _DEFAULT_CLAUDE_MODEL,
         temperature: float = 0.3,
-        max_tokens: int = 4096,
+        max_tokens: int = 8192,
+        effort: str = "low",
     ):
         self.client = AsyncAnthropic(api_key=api_key)
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.effort = effort
 
     @retry(
         retry=retry_if_exception_type(_ANTHROPIC_RETRYABLE),
@@ -396,10 +426,6 @@ class AnthropicClient(LLMClient):
         try:
             messages: list[dict[str, str]] = [{"role": "user", "content": prompt}]
 
-            # NEW-18 fix: use explicit None check — `temperature or self.temperature`
-            # treats 0.0 (fully deterministic) as falsy and falls back to default.
-            effective_temp = temperature if temperature is not None else self.temperature
-
             # Mark the system prompt as an ephemeral cache breakpoint. System
             # prompts are static per call site (role description + JSON schema),
             # so repeated calls (every incident analysis, every AI-generated
@@ -414,11 +440,31 @@ class AnthropicClient(LLMClient):
             response = await self.client.messages.create(
                 model=self.model,
                 max_tokens=max_tokens or self.max_tokens,
-                temperature=effective_temp,
                 system=system,  # type: ignore[arg-type]
                 messages=messages,  # type: ignore[arg-type]
+                output_config={"effort": self.effort},  # type: ignore[typeddict-item]
             )
 
+            # Check why generation stopped BEFORE reading the content. A refusal
+            # is an HTTP 200, so the SDK raises nothing.
+            stop_reason = getattr(response, "stop_reason", None)
+            if stop_reason == "refusal":
+                details = getattr(response, "stop_details", None)
+                category = getattr(details, "category", None)
+                raise LLMRefusalError(
+                    f"Model declined the request (category: {category or 'unknown'})",
+                    category=category,
+                )
+            if stop_reason == "max_tokens":
+                logger.warning(
+                    "LLM output was cut off at max_tokens=%s (model=%s, effort=%s). "
+                    "Raise AUTOSRE_LLM_MAX_TOKENS or lower AUTOSRE_LLM_EFFORT.",
+                    max_tokens or self.max_tokens,
+                    self.model,
+                    self.effort,
+                )
+
+            # Read blocks by type: a response can start with a thinking block.
             content = next((block.text for block in response.content if hasattr(block, "text")), "")
 
             return LLMResponse(
@@ -427,6 +473,7 @@ class AnthropicClient(LLMClient):
                 completion_tokens=response.usage.output_tokens,
                 total_tokens=response.usage.input_tokens + response.usage.output_tokens,
                 model=self.model,
+                stop_reason=stop_reason if isinstance(stop_reason, str) else None,
             )
 
         except Exception as e:
@@ -604,11 +651,29 @@ def get_llm_client(model: str | None = None) -> LLMClient:
     if settings.llm_provider == "anthropic":
         if not settings.anthropic_api_key.get_secret_value():
             raise ValueError("ANTHROPIC_API_KEY not configured (set AUTOSRE_ANTHROPIC_API_KEY)")
+        # The generator model defaults to a Groq/Llama name, and docker-compose
+        # also sets a Llama name for AUTOSRE_LLM_MODEL. Sending either to the
+        # Anthropic API would fail, so use a Claude model instead.
+        if not effective_model.startswith("claude"):
+            fallback = (
+                settings.llm_model
+                if settings.llm_model.startswith("claude")
+                else _DEFAULT_CLAUDE_MODEL
+            )
+            logger.warning(
+                "Model '%s' is not a Claude model but the provider is 'anthropic'. "
+                "Using '%s' instead. Set AUTOSRE_LLM_MODEL and "
+                "AUTOSRE_LLM_GENERATOR_MODEL to Claude models to silence this warning.",
+                effective_model,
+                fallback,
+            )
+            effective_model = fallback
         return AnthropicClient(
             api_key=settings.anthropic_api_key.get_secret_value(),
             model=effective_model,
             temperature=settings.llm_temperature,
             max_tokens=settings.llm_max_tokens,
+            effort=settings.llm_effort,
         )
     elif settings.llm_provider == "openai":
         if not settings.openai_api_key.get_secret_value():

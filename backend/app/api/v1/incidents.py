@@ -22,12 +22,15 @@ from app.schemas.incident import (
     AnalysisAcceptedResponse,
     IncidentCreate,
     IncidentDeleteRequest,
+    IncidentEscalateRequest,
+    IncidentFeedbackRequest,
     IncidentListResponse,
     IncidentResponse,
     IncidentUpdate,
     IncidentWithRelations,
 )
 from app.services.audit_service import write_audit_log
+from app.services.event_logger import event_logger
 from app.services.incident_assigner import incident_assigner
 
 logger = logging.getLogger(__name__)
@@ -66,9 +69,20 @@ async def create_incident(
         extra={"incident_id": str(incident.id), "service": incident.affected_service},
     )
 
-    # Stage 6: Enqueue embedding generation asynchronously
-    from app.worker.tasks.embedding import embed_incident_task
-    embed_incident_task.delay(str(incident.id))
+    # Stage 6: Enqueue embedding generation asynchronously.
+    # Best effort: the incident is already saved. If the queue (Redis/Celery) is
+    # down, the embedding backfill picks the incident up later. Do not turn a
+    # saved incident into a 500 error.
+    try:
+        from app.worker.tasks.embedding import embed_incident_task
+
+        embed_incident_task.delay(str(incident.id))
+    except Exception as exc:
+        logger.warning(
+            "Could not queue embedding for incident %s (queue unavailable?): %s",
+            incident.id,
+            exc,
+        )
 
     return incident
 
@@ -296,6 +310,83 @@ async def analyze_incident(
         "incident_id": str(incident_id),
         "poll": f"/api/v1/incidents/{incident_id}",
     }
+
+
+# An incident can be escalated to a human until an action is already running.
+_ESCALATABLE_STATUSES = (
+    IncidentStatus.DETECTED,
+    IncidentStatus.ANALYZING,
+    IncidentStatus.PENDING_APPROVAL,
+    IncidentStatus.APPROVED,
+)
+
+
+@router.post("/{incident_id}/escalate", response_model=IncidentResponse)
+async def escalate_incident(
+    incident_id: UUID,
+    body: IncidentEscalateRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Hand an incident to a human: set it to ESCALATED and record why.
+
+    This never approves or runs an action. It is refused once an action is
+    executing, and for incidents that are already resolved, failed or escalated.
+    """
+    result = await db.execute(
+        select(Incident).where(Incident.id == incident_id).with_for_update()
+    )
+    incident = result.scalar_one_or_none()
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    if incident.status not in _ESCALATABLE_STATUSES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot escalate an incident in '{incident.status.value}' status",
+        )
+
+    previous_status = incident.status
+    incident.status = IncidentStatus.ESCALATED
+    if body.priority is not None:
+        incident.severity = body.priority
+
+    await event_logger.log(
+        db=db,
+        incident_id=incident.id,
+        event_type=IncidentEventType.INCIDENT_ESCALATED,
+        description=f"Escalated by engineer: {body.reason[:200]}",
+        actor="admin-panel",
+        metadata={
+            "reason": body.reason,
+            "previous_status": previous_status.value,
+            "priority": body.priority.value if body.priority else None,
+        },
+    )
+    await db.commit()
+    await db.refresh(incident)
+    return incident
+
+
+@router.post("/{incident_id}/feedback", status_code=201)
+async def add_incident_feedback(
+    incident_id: UUID,
+    body: IncidentFeedbackRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Record engineer feedback on an incident in its timeline."""
+    result = await db.execute(select(Incident.id).where(Incident.id == incident_id))
+    if result.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    await event_logger.log_comment(
+        db=db,
+        incident_id=incident_id,
+        comment=f"[{body.feedback_type}] {body.feedback_text}",
+        author_email="admin-panel",
+    )
+    await db.commit()
+    return {"status": "recorded"}
 
 
 @router.delete("/{incident_id}", status_code=204)

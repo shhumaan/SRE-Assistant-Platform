@@ -373,7 +373,7 @@ export default function EngineersPage() {
             <CardContent className="py-16 text-center text-gray-400">
               <UserCheck className="h-14 w-14 mx-auto mb-4 opacity-30" />
               <p className="text-lg font-medium">No engineers yet</p>
-              <p className="text-sm mt-1">Click "Add Engineer" to register the first one</p>
+              <p className="text-sm mt-1">Click &quot;Add Engineer&quot; to register the first one</p>
             </CardContent>
           </Card>
         ) : (

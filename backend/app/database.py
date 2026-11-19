@@ -127,8 +127,15 @@ async def init_db() -> None:
     from app.models.notification import Notification  # noqa: F401
     from app.models.on_call_schedule import OnCallSchedule  # noqa: F401
     from app.models.postmortem import Postmortem  # noqa: F401
+    from app.models.user import User  # noqa: F401
 
     async with engine.begin() as conn:
+        if not _is_sqlite:
+            # The Incident model has a pgvector column. The extension must exist
+            # before create_all(), or Postgres says: type "vector" does not exist.
+            from sqlalchemy import text
+
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
 
 

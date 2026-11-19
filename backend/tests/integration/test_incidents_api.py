@@ -1,4 +1,5 @@
 """Integration tests for Incidents API endpoints."""
+import pytest
 from sqlalchemy import select
 
 from app.models.audit_log import AgentAuditLog, AuditEventType
@@ -19,6 +20,22 @@ class TestIncidentsAPI:
         assert data["title"] == incident_create_payload["title"]
         assert data["severity"] == incident_create_payload["severity"]
         assert data["affected_service"] == incident_create_payload["affected_service"]
+
+    async def test_create_incident_succeeds_when_queue_is_down(
+        self, api_client, incident_create_payload
+    ):
+        """The incident is saved before the embedding job is queued. A broker
+        outage must not turn a saved incident into a 500 error."""
+        from unittest.mock import patch
+
+        with patch(
+            "app.worker.tasks.embedding.embed_incident_task.delay",
+            side_effect=RuntimeError("broker down"),
+        ):
+            response = await api_client.post("/api/v1/incidents", json=incident_create_payload)
+
+        assert response.status_code == 201
+        assert response.json()["id"]
 
     async def test_get_incident_by_id(self, api_client, sample_incident):
         """Test GET /api/v1/incidents/{id} retrieves incident."""
@@ -129,6 +146,106 @@ class TestIncidentsAPI:
         """Test validation errors."""
         response = await api_client.post("/api/v1/incidents", json=invalid_incident_payload)
         assert response.status_code == 422
+
+
+class TestEscalateAndFeedback:
+    """The email-link admin page escalates an incident and sends feedback."""
+
+    async def test_escalate_pending_incident(self, api_client, incident_factory):
+        incident = await incident_factory(status="pending_approval")
+
+        response = await api_client.post(
+            f"/api/v1/incidents/{incident.id}/escalate",
+            json={"reason": "Needs a senior engineer", "priority": "critical"},
+        )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["status"] == "escalated"
+        assert body["severity"] == "critical"
+
+    async def test_escalate_is_recorded_in_timeline(self, api_client, test_db, incident_factory):
+        from app.models.incident_event import IncidentEvent, IncidentEventType
+
+        incident = await incident_factory(status="detected")
+        await api_client.post(
+            f"/api/v1/incidents/{incident.id}/escalate", json={"reason": "Customer impact"}
+        )
+
+        events = (
+            await test_db.execute(
+                select(IncidentEvent).where(IncidentEvent.incident_id == incident.id)
+            )
+        ).scalars().all()
+        assert [e.event_type for e in events] == [IncidentEventType.INCIDENT_ESCALATED]
+        assert events[0].event_metadata["previous_status"] == "detected"
+
+    async def test_timeline_endpoint_returns_events(self, api_client, incident_factory):
+        """GET /incidents/{id}/timeline used to return a 500: the response schema
+        read `metadata` and `timestamp`, but the model names them `event_metadata`
+        and `created_at`."""
+        incident = await incident_factory(status="detected")
+        await api_client.post(
+            f"/api/v1/incidents/{incident.id}/escalate", json={"reason": "Customer impact"}
+        )
+
+        response = await api_client.get(f"/api/v1/incidents/{incident.id}/timeline")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["total_events"] == 1
+        event = body["events"][0]
+        assert event["event_type"] == "incident_escalated"
+        assert event["metadata"]["previous_status"] == "detected"
+        assert event["timestamp"]
+
+    @pytest.mark.parametrize("status", ["executing", "resolved", "failed", "escalated"])
+    async def test_escalate_refused_for_wrong_status(self, api_client, incident_factory, status):
+        """An action may be running, or the incident is already finished."""
+        incident = await incident_factory(status=status)
+
+        response = await api_client.post(
+            f"/api/v1/incidents/{incident.id}/escalate", json={"reason": "x"}
+        )
+
+        assert response.status_code == 400
+
+    async def test_escalate_unknown_incident_returns_404(self, api_client):
+        response = await api_client.post(
+            "/api/v1/incidents/00000000-0000-0000-0000-000000000000/escalate",
+            json={"reason": "x"},
+        )
+        assert response.status_code == 404
+
+    async def test_escalate_requires_a_reason(self, api_client, incident_factory):
+        incident = await incident_factory(status="detected")
+        response = await api_client.post(f"/api/v1/incidents/{incident.id}/escalate", json={})
+        assert response.status_code == 422
+
+    async def test_feedback_is_recorded(self, api_client, test_db, incident_factory):
+        from app.models.incident_event import IncidentEvent, IncidentEventType
+
+        incident = await incident_factory(status="pending_approval")
+        response = await api_client.post(
+            f"/api/v1/incidents/{incident.id}/feedback",
+            json={"feedback_text": "Check the cache first", "feedback_type": "suggestion"},
+        )
+
+        assert response.status_code == 201
+        events = (
+            await test_db.execute(
+                select(IncidentEvent).where(IncidentEvent.incident_id == incident.id)
+            )
+        ).scalars().all()
+        assert events[0].event_type == IncidentEventType.COMMENT_ADDED
+        assert "Check the cache first" in events[0].description
+
+    async def test_feedback_unknown_incident_returns_404(self, api_client):
+        response = await api_client.post(
+            "/api/v1/incidents/00000000-0000-0000-0000-000000000000/feedback",
+            json={"feedback_text": "x"},
+        )
+        assert response.status_code == 404
 
 
 class TestDeleteIncident:

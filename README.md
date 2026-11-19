@@ -156,10 +156,8 @@ prometheus ─┘                  celery-analysis├──▶ grafana
                                celery-beat ───┘
 ```
 
-> **Check first:** `.gitignore` excludes `backend/alembic/versions/*.py`, and this repository contains no migration files. The list below describes the intended first start. Without the migrations, the database schema is not created.
-
 On first startup AutoSRE automatically:
-- Runs all 10 Alembic migrations (including pgvector extension + HNSW index)
+- Runs the Alembic baseline migration `0001_baseline` (pgvector extension, all tables, HNSW index) in the `db-migrate` container
 - Seeds 4 test engineers with on-call schedules
 - Creates 3–5 static demo incidents
 - Warms the embedding model on the first incident
@@ -434,7 +432,8 @@ All settings use the `AUTOSRE_` env prefix.
 | `AUTOSRE_API_KEY` | *(required)* | Auth key for all API endpoints |
 | `AUTOSRE_LLM_PROVIDER` | `groq` | LLM provider: `groq`, `anthropic`, `openai` |
 | `AUTOSRE_GROQ_API_KEY` | — | Groq API key (`gsk_...`) |
-| `AUTOSRE_LLM_MODEL` | `llama-3.3-70b-versatile` | Model for reasoning/analysis |
+| `AUTOSRE_LLM_MODEL` | `llama-3.3-70b-versatile` (Compose) / `claude-haiku-5-5` (code default) | Model for reasoning/analysis. With `AUTOSRE_LLM_PROVIDER=anthropic`, use a Claude model. `claude-haiku-5-5` is the cheapest. |
+| `AUTOSRE_LLM_EFFORT` | `low` | Anthropic only: how much the model thinks before it answers (`low`, `medium`, `high`). `low` costs least. |
 | `AUTOSRE_LLM_GENERATOR_MODEL` | `llama-3.1-8b-instant` | Model for AI incident generation |
 | `AUTOSRE_SLACK_WEBHOOK_URL` | — | Slack Incoming Webhook (empty = disabled) |
 | `AUTOSRE_SMTP_ENABLED` | `false` | Enable real SMTP (false = simulation) |
@@ -538,7 +537,7 @@ Full interactive docs: http://localhost:8000/docs
 
 ## Project Structure
 
-`backend/alembic/versions/` and `backend/docs/` are listed in `.gitignore`, so the migration files and ADRs shown below are not in this repository. See the note under Quick Start before you run the stack.
+`backend/docs/` is listed in `.gitignore`, so the ADR files shown below are not in this repository. The original migration files `005` to `010` were never committed; `0001_baseline.py` replaces them (see `backend/alembic/versions/`).
 
 ```
 AutoSRE/
@@ -575,12 +574,7 @@ AutoSRE/
 │   │   │       └── verification.py    # Post-action metric re-check + auto-rollback
 │   │   └── config.py                  # Pydantic settings (AUTOSRE_ prefix)
 │   ├── alembic/versions/
-│   │   ├── 005_add_incident_patterns.py
-│   │   ├── 006_add_action_rejected_fields.py
-│   │   ├── 007_add_incident_embeddings.py  # pgvector extension + HNSW index
-│   │   ├── 008_add_trust_score.py          # incidents.trust_score NUMERIC(3,2)
-│   │   ├── 009_add_agent_audit_logs.py     # agent_audit_logs table (append-only)
-│   │   └── 010_add_pending_approval_at.py  # incidents.pending_approval_at — accurate SLA clock
+│   │   └── 0001_baseline.py            # pgvector extension, every table, HNSW index
 │   ├── docs/adr/
 │   │   ├── 001_celery_over_asyncio_tasks.md
 │   │   ├── 002_hnsw_over_ivfflat.md
@@ -666,7 +660,7 @@ summarize() → redact_secrets() → embed_text() → pgvector
 ```
 
 ### 3. Incident Trust Score (RAG Poisoning Defence)
-**File:** `backend/app/models/incident.py` · `backend/alembic/versions/008_add_trust_score.py`
+**File:** `backend/app/models/incident.py` (`trust_score` column)
 
 Past incidents retrieved by pgvector similarity are **weighted by trust**. The composite RAG score is multiplied by `incident.trust_score` before ranking:
 

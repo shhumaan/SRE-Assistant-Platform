@@ -1,0 +1,9 @@
+# Keep host build output and dependencies out of the image. The Dockerfile runs
+# its own `npm ci` / `npm run build`; host copies are for another OS and are stale.
+node_modules
+.next
+.git
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.env*

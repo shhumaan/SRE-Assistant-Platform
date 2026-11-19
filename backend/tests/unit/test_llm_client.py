@@ -1,6 +1,6 @@
 """Unit tests for LLM client."""
 import json
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -39,20 +39,95 @@ class TestAnthropicClient:
 
             client = AnthropicClient(api_key="test-key")
             # Test structure validated
-            assert client.model == "claude-3-5-sonnet-20241022"
+            assert client.model == "claude-haiku-5-5"
 
     def test_initialization_with_custom_params(self):
         """Test client initialization with custom parameters."""
         client = AnthropicClient(
             api_key="test-key",
-            model="claude-3-opus-20240229",
+            model="claude-sonnet-5-5",
             temperature=0.5,
-            max_tokens=2048
+            max_tokens=2048,
+            effort="medium",
         )
 
-        assert client.model == "claude-3-opus-20240229"
+        assert client.model == "claude-sonnet-5-5"
         assert client.temperature == 0.5
         assert client.max_tokens == 2048
+        assert client.effort == "medium"
+
+    async def test_request_has_no_sampling_params_and_sets_effort(self, mock_anthropic_response):
+        """The Anthropic API rejects temperature/top_p/top_k, and the 2.x SDK does
+        not accept them. They must never reach messages.create(). Effort is the
+        cost lever and must always be sent."""
+        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+            mock_client = AsyncMock()
+            mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
+            mock_client_class.return_value = mock_client
+
+            client = AnthropicClient(api_key="test-key")
+            # A caller passes a temperature (hypothesis generator does). It is ignored.
+            await client.generate(prompt="Test prompt", temperature=0.9)
+
+            _, kwargs = mock_client.messages.create.call_args
+            assert "temperature" not in kwargs
+            assert "top_p" not in kwargs
+            assert "top_k" not in kwargs
+            assert kwargs["output_config"] == {"effort": "low"}
+            assert kwargs["model"] == "claude-haiku-5-5"
+
+    async def test_refusal_raises_llm_refusal_error(self, mock_anthropic_response):
+        """A refusal is an HTTP 200. It must become an explicit error and must not
+        be read as an empty answer."""
+        from app.services.llm_client import LLMRefusalError
+
+        mock_anthropic_response.stop_reason = "refusal"
+        mock_anthropic_response.stop_details = Mock(category="general_harms")
+        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+            mock_client = AsyncMock()
+            mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
+            mock_client_class.return_value = mock_client
+
+            client = AnthropicClient(api_key="test-key")
+            with pytest.raises(LLMRefusalError) as exc_info:
+                await client.generate(prompt="Test prompt", use_cache=False)
+
+            assert exc_info.value.category == "general_harms"
+            # A refusal is not transient: it must not be retried.
+            mock_client.messages.create.assert_called_once()
+
+    async def test_max_tokens_stop_reason_is_reported(self, mock_anthropic_response):
+        """A cut-off answer must be visible in the response and in the log."""
+        mock_anthropic_response.stop_reason = "max_tokens"
+        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+            mock_client = AsyncMock()
+            mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
+            mock_client_class.return_value = mock_client
+
+            client = AnthropicClient(api_key="test-key")
+            # Patch the logger directly. caplog depends on global logging state
+            # that other tests change.
+            with patch('app.services.llm_client.logger') as mock_logger:
+                response = await client.generate(prompt="Test prompt", use_cache=False)
+
+            assert response.stop_reason == "max_tokens"
+            mock_logger.warning.assert_called_once()
+            assert "cut off at max_tokens" in mock_logger.warning.call_args.args[0]
+
+    async def test_thinking_block_before_text_is_skipped(self, mock_anthropic_response):
+        """Haiku 5.5 thinks by default, so a response can start with a thinking block."""
+        thinking_block = Mock(spec=["type", "thinking", "signature"])
+        thinking_block.type = "thinking"
+        mock_anthropic_response.content = [thinking_block, mock_anthropic_response.content[0]]
+        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+            mock_client = AsyncMock()
+            mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
+            mock_client_class.return_value = mock_client
+
+            client = AnthropicClient(api_key="test-key")
+            response = await client.generate(prompt="Test prompt", use_cache=False)
+
+            assert response.content.startswith('{"hypotheses"')
 
     async def test_system_prompt_gets_cache_control(self, mock_anthropic_response):
         """System prompt must be sent as a cache_control ephemeral block, so
@@ -183,6 +258,47 @@ class TestLLMClientFactory:
 
         client = get_llm_client()
         assert isinstance(client, AnthropicClient)
+
+    def test_anthropic_defaults_to_cheapest_model_and_low_effort(self, monkeypatch):
+        """The default Claude model is Haiku 5.5, the cheapest current model."""
+        from pydantic import SecretStr
+
+        from app.config import Settings, settings
+        monkeypatch.setattr(settings, "llm_provider", "anthropic")
+        monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
+
+        assert Settings.model_fields["llm_model"].default == "claude-haiku-5-5"
+        assert Settings.model_fields["llm_effort"].default == "low"
+        monkeypatch.setattr(settings, "llm_model", "claude-haiku-5-5")
+        client = get_llm_client()
+        assert client.model == "claude-haiku-5-5"
+        assert client.effort == settings.llm_effort
+
+    def test_anthropic_replaces_non_claude_generator_model(self, monkeypatch):
+        """The generator model defaults to a Llama name for Groq. With the
+        Anthropic provider that name must not reach the Anthropic API."""
+        from pydantic import SecretStr
+
+        from app.config import settings
+        monkeypatch.setattr(settings, "llm_provider", "anthropic")
+        monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
+        monkeypatch.setattr(settings, "llm_model", "claude-haiku-5-5")
+
+        client = get_llm_client(model="llama-3.1-8b-instant")
+        assert client.model == "claude-haiku-5-5"
+
+    def test_anthropic_replaces_llama_main_model_too(self, monkeypatch):
+        """docker-compose sets AUTOSRE_LLM_MODEL to a Llama name. Switching only
+        the provider to 'anthropic' must not send that name to Anthropic."""
+        from pydantic import SecretStr
+
+        from app.config import settings
+        monkeypatch.setattr(settings, "llm_provider", "anthropic")
+        monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
+        monkeypatch.setattr(settings, "llm_model", "llama-3.3-70b-versatile")
+
+        assert get_llm_client().model == "claude-haiku-5-5"
+        assert get_llm_client(model="llama-3.1-8b-instant").model == "claude-haiku-5-5"
 
     def test_returns_openai_client(self, monkeypatch):
         """Test factory returns OpenAI client."""
