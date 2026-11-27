@@ -16,6 +16,7 @@ async def test_llm_cache_key_generation():
     assert key1 != key3
     assert key1.startswith("llm_cache:")
 
+
 @pytest.mark.asyncio
 async def test_llm_cache_hit_miss():
     # LLMCache.get() calls get_redis() each time — patch at the module level,
@@ -42,6 +43,7 @@ async def test_llm_cache_hit_miss():
         result = await cache.get("prompt", "model", 0.1)
         assert result is not None
         assert result.content == "Cached content"
+
 
 @pytest.mark.asyncio
 async def test_llm_client_uses_cache():

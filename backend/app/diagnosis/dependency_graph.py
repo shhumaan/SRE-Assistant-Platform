@@ -234,75 +234,9 @@ class DependencyGraph:
 
         return False
 
-    def calculate_dependency_boost(
-        self,
-        affected_service: str,
-        hypothesis_service: str,
-    ) -> float:
-        """
-        Calculate confidence boost for hypothesis based on service dependencies.
-
-        If hypothesis_service is upstream of affected_service and also failing,
-        boost confidence (likely root cause is upstream).
-
-        Args:
-            affected_service: Service currently experiencing issues
-            hypothesis_service: Service hypothesized to be the root cause
-
-        Returns:
-            Confidence boost (0.0 to 0.2)
-        """
-        # If hypothesis is about the same service, no boost
-        if affected_service == hypothesis_service:
-            return 0.0
-
-        # If hypothesis service is upstream, boost confidence
-        if self.is_upstream_of(hypothesis_service, affected_service):
-            # Stronger boost for direct dependencies
-            if hypothesis_service in self.get_upstream_dependencies(affected_service):
-                return 0.15  # Direct dependency: +15% confidence
-
-            # Weaker boost for transitive dependencies
-            return 0.08  # Transitive dependency: +8% confidence
-
-        # If hypothesis service is downstream, penalize slightly
-        # (unlikely that downstream issues cause upstream failures)
-        if self.is_upstream_of(affected_service, hypothesis_service):
-            return -0.05  # -5% confidence
-
-        # Unrelated services, no adjustment
-        return 0.0
-
-    def get_criticality_score(self, service: str) -> float:
-        """
-        Get criticality score for a service (0.0 to 1.0).
-
-        Args:
-            service: Service name
-
-        Returns:
-            Criticality score
-        """
-        if service not in self.dependencies:
-            return 0.5  # Default medium
-
-        criticality_map = {
-            "low": 0.3,
-            "medium": 0.5,
-            "high": 0.7,
-            "critical": 0.9,
-        }
-
-        criticality = self.dependencies[service].criticality
-        return criticality_map.get(criticality, 0.5)
-
     def get_service_info(self, service: str) -> ServiceDependency | None:
         """Get complete service dependency information."""
         return self.dependencies.get(service)
-
-    def get_all_services(self) -> list[str]:
-        """Get list of all known services."""
-        return list(self.dependencies.keys())
 
 
 # Global instance (can be overridden for testing)

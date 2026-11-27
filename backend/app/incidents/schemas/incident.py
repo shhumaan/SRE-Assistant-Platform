@@ -107,26 +107,6 @@ class IncidentListResponse(BaseModel):
     pages: int = Field(..., ge=0)
 
 
-class IncidentFilter(BaseModel):
-    """Schema for filtering incidents with strict validation."""
-
-    status: IncidentStatus | None = None
-    service: str | None = Field(None, min_length=1, max_length=255)
-
-    @field_validator("service")
-    @classmethod
-    def validate_service_name(cls, v: str | None) -> str | None:
-        """Validate service name contains only safe characters."""
-        if v is None:
-            return v
-        # Allow alphanumeric, hyphens, underscores only
-        if not re.match(r"^[a-zA-Z0-9_-]+$", v):
-            raise ValueError(
-                "Service name must contain only alphanumeric characters, hyphens, and underscores"
-            )
-        return v
-
-
 _ACTOR_PATTERN = re.compile(r"^[\w.\-@+]{2,255}$")
 
 

@@ -9,7 +9,6 @@ Senior Engineering Note:
 """
 import logging
 from datetime import datetime, timezone
-from uuid import UUID
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -242,42 +241,6 @@ class OnCallFinder:
         logger.info(f"Found {len(on_call_results)} currently on-call engineers")
 
         return on_call_results
-
-    async def check_engineer_on_call(
-        self,
-        db: AsyncSession,
-        engineer_id: UUID,
-        at_time: datetime | None = None,
-    ) -> list[OnCallSchedule]:
-        """
-        Check if a specific engineer is on-call.
-
-        Args:
-            db: Database session
-            engineer_id: Engineer to check
-            at_time: Time to check (defaults to now)
-
-        Returns:
-            List of active on-call schedules for the engineer
-        """
-        check_time = at_time or datetime.now(timezone.utc)
-
-        stmt = (
-            select(OnCallSchedule)
-            .where(
-                and_(
-                    OnCallSchedule.engineer_id == engineer_id,
-                    OnCallSchedule.is_active == True,  # noqa: E712
-                    OnCallSchedule.start_time <= check_time,
-                    OnCallSchedule.end_time >= check_time,
-                )
-            )
-        )
-
-        result = await db.execute(stmt)
-        schedules = result.scalars().all()
-
-        return list(schedules)
 
 
 # Global instance

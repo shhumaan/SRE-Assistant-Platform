@@ -416,5 +416,3 @@ def _drop_monitor_for_new_loop() -> None:
     """
     global _monitor
     _monitor = None
-
-

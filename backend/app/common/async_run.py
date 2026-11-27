@@ -89,4 +89,3 @@ def run_async(coro: Coroutine[Any, Any, _T]) -> _T:
             await engine.dispose()
 
     return asyncio.run(_with_fresh_engine_pool())
-

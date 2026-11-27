@@ -8,7 +8,7 @@ Senior Engineering Note:
 - Integration with engineer availability
 """
 import enum
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
@@ -141,14 +141,6 @@ class OnCallSchedule(Base, TimestampMixin):
             f"start={self.start_time}, "
             f"end={self.end_time})>"
         )
-
-    def is_currently_on_call(self, now: datetime | None = None) -> bool:
-        """Check if this schedule is currently active."""
-        if not self.is_active:
-            return False
-
-        check_time = now or datetime.now(timezone.utc)
-        return self.start_time <= check_time <= self.end_time
 
     def to_dict(self) -> dict:
         """Convert to dictionary for API responses."""

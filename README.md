@@ -741,7 +741,6 @@ This project was renamed from AIRRA to AutoSRE. A fresh install needs nothing fr
 | Postgres database, role and default password | `airra` | `autosre` | An existing `postgres_data` volume keeps the old role and database, so the backend cannot connect. |
 | `incidents.detection_source` value | `airra_monitor` | `autosre_monitor` | Old rows keep the old value. Nothing filters on it today, but reports that group by source show two names. |
 | `incident_events.actor` value | `airra-bot` | `autosre-bot` | Same as above: history shows two actor names. |
-| Operator feedback file fields | `airra_*` | `autosre_*` | `data/operator_feedback.jsonl` lines written before the rename fail to load. |
 | Redis dedup keys | `airra:anomaly_dedup:*` | `autosre:anomaly_dedup:*` | Old keys expire on their own. One duplicate incident per service is possible during the first dedup window. |
 | Demo metric names | `airra_demo_*` | `autosre_demo_*` | Prometheus history stays under the old names. Custom alerts or panels that use the old names go empty. |
 | Docker container names and external network | `airra-*`, `airra-mesh` | `autosre-*`, `autosre-mesh` | Scripts that call `docker exec airra-...` fail. The external network must be created again. |
@@ -762,12 +761,6 @@ UPDATE incident_events SET actor = 'autosre-bot'               WHERE actor = 'ai
 Do not rewrite `agent_audit_logs`. That table is append-only by design, so old rows keep whatever actor they recorded.
 
 If you would rather not rename the database, point `AUTOSRE_DATABASE_URL` at the old `airra` database and role. The application does not care what the database is called.
-
-**Keep the operator feedback file:**
-
-```bash
-sed -i.bak 's/"airra_/"autosre_/g; s/"resolution_method": "airra_action"/"resolution_method": "autosre_action"/g' data/operator_feedback.jsonl
-```
 
 **Start clean instead** (destroys all local data): `docker compose down -v && docker compose up -d`.
 

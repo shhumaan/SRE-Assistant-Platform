@@ -254,11 +254,3 @@ class Postmortem(Base, TimestampMixin):
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
         }
-
-    def calculate_action_items_completion(self) -> float:
-        """Calculate percentage of action items completed."""
-        if not self.action_items:
-            return 0.0
-
-        completed = sum(1 for item in self.action_items if item.get("status") == "completed")
-        return (completed / len(self.action_items)) * 100

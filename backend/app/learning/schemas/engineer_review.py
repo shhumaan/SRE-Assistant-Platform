@@ -29,51 +29,6 @@ class EngineerReviewBase(BaseModel):
     )
 
 
-class EngineerReviewCreate(EngineerReviewBase):
-    """Schema for creating a new review (assignment)."""
-
-    incident_id: UUID
-    engineer_id: UUID
-    priority: str = Field(
-        default="normal",
-        pattern="^(low|normal|high|critical)$",
-        description="Review priority level",
-    )
-    additional_info: dict = Field(default_factory=dict)
-
-
-class EngineerReviewUpdate(BaseModel):
-    """Schema for updating a review (engineer submits review)."""
-
-    status: ReviewStatus | None = None
-    started_at: datetime | None = None
-    submitted_at: datetime | None = None
-    ai_hypotheses_reviewed: dict | None = Field(
-        None,
-        description="Map of hypothesis_id -> validation result (validated/rejected/uncertain)",
-    )
-    ai_confidence_assessment: str | None = Field(
-        None,
-        description="Engineer's assessment of AI confidence scores",
-    )
-    alternative_hypotheses: list[dict] | None = Field(
-        None,
-        description="Engineer-proposed alternative root causes",
-    )
-    suggested_approach: dict | None = Field(
-        None,
-        description="Engineer's suggested remediation approach",
-    )
-    engineer_confidence_score: float | None = Field(
-        None,
-        ge=0.0,
-        le=1.0,
-        description="Engineer's confidence in their approach (0-1)",
-    )
-    notes: str | None = None
-    tags: list[str] | None = None
-
-
 class EngineerReviewSubmit(BaseModel):
     """Schema for submitting a completed review."""
 

@@ -528,26 +528,3 @@ def list_scenarios(
         ]
 
     return scenarios
-
-
-def get_scenario_summary() -> list[dict]:
-    """
-    Get a summary of all scenarios for display.
-
-    Returns:
-        List of dicts with key info for each scenario
-    """
-    summaries = []
-    for scenario in SCENARIO_REGISTRY.values():
-        summaries.append({
-            "id": scenario.scenario_id,
-            "name": scenario.name,
-            "description": scenario.description,
-            "service": scenario.service_name,
-            "severity": scenario.expected_severity,
-            "difficulty": scenario.difficulty.value,
-            "tags": [tag.value for tag in scenario.tags],
-            "duration_seconds": scenario.duration_seconds,
-            "metric_count": len(scenario.metrics),
-        })
-    return summaries

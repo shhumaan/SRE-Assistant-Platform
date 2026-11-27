@@ -7,7 +7,6 @@ import { apiClient, extractErrorMessage } from "@/lib/api-client";
 import type {
   Action,
   ApprovalRequest,
-  CreateIncidentRequest,
   IncidentListResponse,
   IncidentWithRelations,
   Insights,
@@ -80,9 +79,6 @@ export const api = {
 
   getIncident: (id: string) =>
     apiClient.get<IncidentWithRelations>(`/incidents/${id}`).then((r) => r.data),
-
-  createIncident: (data: CreateIncidentRequest) =>
-    apiClient.post<IncidentWithRelations>("/incidents", data).then((r) => r.data),
 
   createQuickIncident: (data: QuickIncidentRequest) =>
     apiClient.post<IncidentWithRelations>("/quick-incident", data).then((r) => r.data),

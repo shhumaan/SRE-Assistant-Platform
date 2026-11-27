@@ -17,16 +17,6 @@ class AutoAssignRequest(BaseModel):
     )
 
 
-class ManualAssignRequest(BaseModel):
-    """Request to manually assign incident to specific engineer."""
-
-    engineer_id: UUID = Field(description="Engineer ID to assign to")
-    force: bool = Field(
-        default=False,
-        description="Force assignment even if engineer is at capacity",
-    )
-
-
 class AssignmentResponse(BaseModel):
     """Response for assignment operations."""
 

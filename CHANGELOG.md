@@ -24,6 +24,26 @@ section below, run the tests, commit, then `git tag -a vX.Y.Z -m "AutoSRE X.Y.Z"
 - `app.common.async_run` no longer imports domain modules. Modules with loop-bound singletons register a reset
   hook with `register_loop_reset`. The manual self-check moved to `backend/scripts/check_async_run.py`.
 
+### Removed
+
+Dead code: nothing in the running app (API, Celery tasks, Alembic, scripts) used it. 6,744 lines removed.
+The OpenAPI schema, the database DDL and the Celery configuration are unchanged.
+
+- 8 backend modules no entry point imported: `common/transactions.py`, `decision/risk_weighted_actions.py`,
+  `decision/runbook_registry.py`, `incidents/deduplication.py`, `ingestion/alert_deduplication.py`,
+  `learning/operator_feedback.py` (wrote a local JSONL file; the learning engine uses the database),
+  `simulation/llm_scenario_generator.py` and `simulation/what_if_simulator.py`.
+- 29 functions, methods and Pydantic schemas used by no production code (some only by their own tests), for example
+  `ActionSelector.select_best`, the `EventLogger.log_*` helpers and `OnCallFinder.check_engineer_on_call`.
+- The tests for that code: 194 tests. 565 tests pass, 2 skipped.
+- 5 settings no code read: `llm_timeout`, `prometheus_scrape_interval`, `action_timeout`, `worker_concurrency`,
+  `retry_backoff_seconds`. **If your `.env` file sets one of them (`AUTOSRE_LLM_TIMEOUT`, ...), delete that line**:
+  pydantic-settings rejects unknown keys in `.env` and the app does not start.
+- 5 manual scripts in `backend/` (`test_full_workflow.py`, `test_hypothesis_direct.py`, `test_llm_integration.py`,
+  `test_quick_incident.py`, `test_without_services.py`) and the outdated `project_structure.txt`.
+- Frontend: the unused `api.createIncident` call and the `CreateIncidentRequest` and `AnalyzeResponse` types.
+- The `app.simulation` package no longer re-exports its modules (nothing imported them from there).
+
 ### Added
 
 - `import-linter` contracts in `backend/pyproject.toml`: `app.common` imports no domain module, and only the

@@ -15,24 +15,6 @@ class HypothesisBase(BaseModel):
     supporting_signals: list[str] = Field(default_factory=list)
 
 
-class HypothesisCreate(HypothesisBase):
-    """Schema for creating a hypothesis."""
-
-    incident_id: UUID
-    rank: int = Field(..., ge=1)
-    llm_model: str = Field(..., max_length=100)
-    llm_prompt_tokens: int | None = Field(None, ge=0)
-    llm_completion_tokens: int | None = Field(None, ge=0)
-    llm_reasoning: str | None = None
-
-
-class HypothesisUpdate(BaseModel):
-    """Schema for updating a hypothesis."""
-
-    validated: bool | None = None
-    validation_feedback: str | None = None
-
-
 class HypothesisResponse(HypothesisBase):
     """Schema for hypothesis responses."""
 

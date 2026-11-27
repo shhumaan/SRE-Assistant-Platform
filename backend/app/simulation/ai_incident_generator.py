@@ -246,5 +246,3 @@ def get_ai_generator() -> AIIncidentGenerator:
             enabled=enabled,
         )
     return _generator
-
-

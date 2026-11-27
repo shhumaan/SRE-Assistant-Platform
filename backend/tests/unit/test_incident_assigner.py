@@ -19,6 +19,7 @@ from app.people.incident_assigner import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _mock_engineer(name="Alice", email="alice@co.com", available=True, count=1, max_count=5):
     eng = MagicMock()
     eng.id = uuid4()

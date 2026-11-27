@@ -243,7 +243,3 @@ class EngineerReview(Base, TimestampMixin):
             delta = self.submitted_at - self.started_at
             return delta.total_seconds() / 60.0
         return None
-
-    def is_pending_decision(self) -> bool:
-        """Check if review is submitted but decision not made."""
-        return self.status == ReviewStatus.SUBMITTED and self.decision == ReviewDecision.PENDING

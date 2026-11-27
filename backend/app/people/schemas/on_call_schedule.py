@@ -80,14 +80,6 @@ class OnCallScheduleResponse(OnCallScheduleBase):
     updated_at: datetime
 
 
-class OnCallScheduleWithEngineer(OnCallScheduleResponse):
-    """Schema including engineer details."""
-
-    engineer_name: str = Field(..., description="Engineer's name")
-    engineer_email: str = Field(..., description="Engineer's email")
-    engineer_status: str = Field(..., description="Engineer's availability status")
-
-
 class OnCallFindRequest(BaseModel):
     """Schema for finding who's on-call."""
 

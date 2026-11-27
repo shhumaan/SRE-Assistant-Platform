@@ -168,23 +168,6 @@ class MetricInjector:
                 f"Mock service unavailable at {self.mock_service_url}"
             ) from e
 
-    async def check_health(self) -> bool:
-        """
-        Check if mock service is available.
-
-        Returns:
-            True if service is healthy, False otherwise
-        """
-        try:
-            client = await self._get_client()
-            response = await client.get(
-                f"{self.mock_service_url}/health",
-                timeout=2.0,
-            )
-            return response.status_code == 200
-        except Exception:
-            return False
-
     async def _auto_stop_after_delay(
         self,
         scenario_id: str,

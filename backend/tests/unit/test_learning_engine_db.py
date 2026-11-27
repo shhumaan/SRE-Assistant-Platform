@@ -15,6 +15,7 @@ from app.learning.learning_engine import _SEED_PATTERNS, LearningEngine, Pattern
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _mock_db_pattern(
     pattern_id="payment-service:memory_leak",
     name="Payment memory_leak",

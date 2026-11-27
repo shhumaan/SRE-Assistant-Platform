@@ -27,7 +27,6 @@ import argparse
 import json
 import os
 import random
-import statistics
 import sys
 import time
 from dataclasses import dataclass, field
@@ -50,7 +49,6 @@ from app.diagnosis.hypothesis_generator import (  # noqa: E402
     calculate_hypothesis_confidence,
 )
 from app.ingestion.prometheus_client import MetricDataPoint, MetricResult  # noqa: E402
-from tests.evals.archetypes import CATEGORIES  # noqa: E402
 
 DATASET_PATH = Path(__file__).parent / "dataset" / "incidents.jsonl"
 

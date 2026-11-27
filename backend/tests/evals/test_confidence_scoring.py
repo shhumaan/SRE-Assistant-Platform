@@ -6,12 +6,11 @@ exactly which scenario failed and why. The score.py script provides the
 human-readable summary; this file provides CI integration via pytest.
 """
 import json
-import os
 from pathlib import Path
 
 import pytest
 
-from tests.evals.score import build_anomalies, build_hypothesis_llm, run_fixture
+from tests.evals.score import run_fixture
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

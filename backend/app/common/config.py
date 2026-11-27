@@ -122,17 +122,11 @@ class Settings(BaseSettings):
     )
     # Thinking tokens count toward max_tokens on Claude, so leave room for them.
     llm_max_tokens: int = Field(default=8192, ge=100, le=8192)
-    llm_timeout: int = Field(default=60, ge=10, le=300, description="Timeout in seconds")
 
     # Prometheus
     prometheus_url: str = Field(
         default="http://localhost:9090",
         description="Prometheus server URL"
-    )
-    prometheus_scrape_interval: int = Field(
-        default=60,
-        ge=10,
-        description="Metric scrape interval in seconds"
     )
     prometheus_metric_profile: Literal["demo", "kubernetes"] = Field(
         default="demo",
@@ -225,11 +219,6 @@ class Settings(BaseSettings):
     dry_run_mode: bool = Field(
         default=True,
         description="Run in dry-run mode (no actual actions executed)"
-    )
-    action_timeout: int = Field(
-        default=300,
-        ge=30,
-        description="Action execution timeout in seconds"
     )
     verification_stabilization_seconds: int = Field(
         default=30,
@@ -324,9 +313,7 @@ class Settings(BaseSettings):
     )
 
     # Background Tasks
-    worker_concurrency: int = Field(default=4, ge=1, le=32)
     max_retries: int = Field(default=3, ge=0, le=10)
-    retry_backoff_seconds: int = Field(default=5, ge=1, le=60)
 
     # Email/SMTP Configuration
     smtp_enabled: bool = Field(

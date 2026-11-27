@@ -25,14 +25,6 @@ class ActionBase(BaseModel):
     parameters: dict = Field(default_factory=dict)
 
 
-class ActionCreate(ActionBase):
-    """Schema for creating an action."""
-
-    incident_id: UUID
-    requires_approval: bool = True
-    execution_mode: str = Field(default="dry_run")
-
-
 class ActionApprove(BaseModel):
     """Schema for approving an action."""
 
@@ -65,13 +57,6 @@ class ActionReject(BaseModel):
                 "rejected_by must be a valid email or username (letters, digits, . _ - @ only)"
             )
         return v
-
-
-class ActionUpdate(BaseModel):
-    """Schema for updating an action."""
-
-    status: ActionStatus | None = None
-    execution_result: dict | None = None
 
 
 class ActionResponse(ActionBase):

@@ -117,18 +117,6 @@ export interface IncidentListResponse {
   pages: number;
 }
 
-export interface CreateIncidentRequest {
-  title: string;
-  description: string;
-  severity: IncidentSeverity;
-  affected_service: string;
-  affected_components?: string[];
-  detected_at?: string;
-  detection_source?: string;
-  metrics_snapshot?: Record<string, any>;
-  context?: Record<string, any>;
-}
-
 export interface ApprovalRequest {
   approved_by: string;
   execution_mode?: string;
@@ -137,13 +125,6 @@ export interface ApprovalRequest {
 export interface RejectionRequest {
   rejected_by: string;
   rejection_reason: string;
-}
-
-export interface AnalyzeResponse {
-  status: string;
-  hypotheses_generated: number;
-  action_recommended: boolean;
-  tokens_used: number;
 }
 
 export interface QuickIncidentRequest {

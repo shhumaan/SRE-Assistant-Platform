@@ -20,6 +20,7 @@ from app.people.models.notification import (
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_service():
     mock_settings = MagicMock()
     mock_settings.smtp_enabled = False

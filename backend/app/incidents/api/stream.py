@@ -19,7 +19,6 @@ Message types sent to client:
   {"type": "hypothesis_ready","incident_id": "...", "hypothesis_count": 2, "top_category": "memory_leak"}
   {"type": "error",          "message": "Incident not found"}
 """
-import json
 import logging
 from uuid import UUID
 

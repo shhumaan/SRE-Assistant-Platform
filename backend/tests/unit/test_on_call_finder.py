@@ -216,27 +216,6 @@ class TestGetAllCurrentOnCall:
         assert results == []
 
 
-class TestCheckEngineerOnCall:
-    async def test_returns_schedules_for_engineer(self):
-        sched = _mock_schedule()
-        db = AsyncMock()
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.all.return_value = [sched]
-        db.execute = AsyncMock(return_value=mock_result)
-        finder = OnCallFinder()
-        results = await finder.check_engineer_on_call(db, engineer_id=uuid4())
-        assert len(results) == 1
-
-    async def test_returns_empty_when_not_on_call(self):
-        db = AsyncMock()
-        mock_result = MagicMock()
-        mock_result.scalars.return_value.all.return_value = []
-        db.execute = AsyncMock(return_value=mock_result)
-        finder = OnCallFinder()
-        results = await finder.check_engineer_on_call(db, engineer_id=uuid4())
-        assert results == []
-
-
 class TestGlobalInstance:
     def test_on_call_finder_instance(self):
         assert isinstance(on_call_finder, OnCallFinder)

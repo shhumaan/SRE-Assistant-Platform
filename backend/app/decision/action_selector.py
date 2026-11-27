@@ -279,35 +279,6 @@ class ActionSelector:
             confidence=hypothesis.confidence_score,
         )
 
-    def select_best(
-        self,
-        hypotheses: list[HypothesisItem],
-        service_name: str,
-        service_context: dict | None = None,
-    ) -> ActionRecommendation | None:
-        """
-        Select the best action from multiple hypotheses.
-
-        Uses the highest confidence hypothesis.
-        """
-        if not hypotheses:
-            return None
-
-        # Sort by confidence
-        sorted_hypotheses = sorted(
-            hypotheses,
-            key=lambda h: h.confidence_score,
-            reverse=True,
-        )
-
-        # Try to select action for top hypothesis
-        for hypothesis in sorted_hypotheses:
-            action = self.select(hypothesis, service_name, service_context)
-            if action:
-                return action
-
-        return None
-
     def _calculate_risk_score(
         self,
         base_risk_level: RiskLevel,

@@ -30,26 +30,6 @@ class NotificationBase(BaseModel):
     message: str = Field(..., min_length=1)
 
 
-class NotificationCreate(NotificationBase):
-    """Schema for creating a new notification."""
-
-    engineer_id: UUID = Field(..., description="Target engineer")
-    incident_id: UUID | None = Field(None, description="Related incident")
-    recipient_address: str = Field(
-        ...,
-        min_length=1,
-        max_length=255,
-        description="Email, Slack ID, phone, etc.",
-    )
-    sla_target_seconds: int = Field(
-        default=300,
-        ge=60,
-        le=3600,
-        description="Response time SLA in seconds",
-    )
-    max_retries: int = Field(default=3, ge=0, le=10)
-
-
 class NotificationUpdate(BaseModel):
     """Schema for updating a notification."""
 
@@ -85,15 +65,6 @@ class NotificationResponse(NotificationBase):
     escalated_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
-
-
-class NotificationWithDetails(NotificationResponse):
-    """Schema including engineer and incident details."""
-
-    engineer_name: str = Field(..., description="Engineer's name")
-    engineer_email: str = Field(..., description="Engineer's email")
-    incident_title: str | None = Field(None, description="Incident title")
-    incident_severity: str | None = Field(None, description="Incident severity")
 
 
 class NotificationAcknowledge(BaseModel):

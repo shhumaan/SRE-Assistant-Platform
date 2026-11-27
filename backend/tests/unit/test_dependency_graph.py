@@ -199,78 +199,6 @@ class TestIsUpstreamOf:
         assert isinstance(result, bool)
 
 
-class TestCalculateDependencyBoost:
-    def setup_method(self):
-        self.graph = _make_graph_with_services(SAMPLE_SERVICES)
-
-    def test_same_service_no_boost(self):
-        boost = self.graph.calculate_dependency_boost("api-gateway", "api-gateway")
-        assert boost == 0.0
-
-    def test_direct_upstream_gives_high_boost(self):
-        # payment-service is a direct upstream of api-gateway
-        boost = self.graph.calculate_dependency_boost("api-gateway", "payment-service")
-        assert boost == 0.15
-
-    def test_transitive_upstream_gives_lower_boost(self):
-        # database is transitive upstream of api-gateway (not direct)
-        boost = self.graph.calculate_dependency_boost("api-gateway", "database")
-        assert boost == 0.08
-
-    def test_downstream_hypothesis_penalized(self):
-        # frontend is downstream of api-gateway
-        boost = self.graph.calculate_dependency_boost("database", "api-gateway")
-        assert boost == -0.05
-
-    def test_unrelated_services_no_boost(self):
-        # redis has no relationship to frontend except through api-gateway
-        # but let's use truly unrelated services
-        graph = _make_graph_with_services({
-            "svc-x": {"depends_on": []},
-            "svc-y": {"depends_on": []},
-        })
-        boost = graph.calculate_dependency_boost("svc-x", "svc-y")
-        assert boost == 0.0
-
-
-class TestGetCriticalityScore:
-    def setup_method(self):
-        self.graph = _make_graph_with_services(SAMPLE_SERVICES)
-
-    def test_critical_service_score(self):
-        score = self.graph.get_criticality_score("database")
-        assert score == 0.9
-
-    def test_high_service_score(self):
-        score = self.graph.get_criticality_score("redis")
-        assert score == 0.7
-
-    def test_unknown_service_default_medium(self):
-        score = self.graph.get_criticality_score("unknown-svc")
-        assert score == 0.5
-
-    def test_medium_service_score(self):
-        graph = _make_graph_with_services({
-            "svc": {"depends_on": [], "criticality": "medium"},
-        })
-        score = graph.get_criticality_score("svc")
-        assert score == 0.5
-
-    def test_low_service_score(self):
-        graph = _make_graph_with_services({
-            "svc": {"depends_on": [], "criticality": "low"},
-        })
-        score = graph.get_criticality_score("svc")
-        assert score == 0.3
-
-    def test_unknown_criticality_defaults_to_medium(self):
-        graph = _make_graph_with_services({
-            "svc": {"depends_on": [], "criticality": "nonexistent_level"},
-        })
-        score = graph.get_criticality_score("svc")
-        assert score == 0.5
-
-
 class TestGetServiceInfo:
     def setup_method(self):
         self.graph = _make_graph_with_services(SAMPLE_SERVICES)
@@ -283,17 +211,6 @@ class TestGetServiceInfo:
     def test_unknown_service_returns_none(self):
         info = self.graph.get_service_info("no-svc")
         assert info is None
-
-
-class TestGetAllServices:
-    def test_returns_all_service_names(self):
-        graph = _make_graph_with_services(SAMPLE_SERVICES)
-        services = graph.get_all_services()
-        assert set(services) == set(SAMPLE_SERVICES.keys())
-
-    def test_empty_graph_returns_empty_list(self):
-        graph = _make_graph_with_services({})
-        assert graph.get_all_services() == []
 
 
 class TestGetDependencyGraph:

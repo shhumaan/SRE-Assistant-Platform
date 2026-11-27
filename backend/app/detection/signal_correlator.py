@@ -261,8 +261,3 @@ class SignalCorrelator:
             )
             signals.append(signal)
         return signals
-
-
-def get_correlator() -> SignalCorrelator:
-    """Get a signal correlator instance."""
-    return SignalCorrelator()

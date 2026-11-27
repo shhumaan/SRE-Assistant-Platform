@@ -9,7 +9,6 @@ Senior Engineering Note:
 - Supports dry-run mode
 - Graceful degradation if K8s not available
 """
-import asyncio
 import logging
 import re
 from datetime import datetime, timezone
