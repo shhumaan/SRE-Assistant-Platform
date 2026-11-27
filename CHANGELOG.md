@@ -10,6 +10,28 @@ section below, run the tests, commit, then `git tag -a vX.Y.Z -m "AutoSRE X.Y.Z"
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-26
+
+### Added
+
+- `parameters_for()` on `ActionSelector` (builds fresh action parameters for a service).
+- Test that fails if a Celery task module is not imported by `app/worker/tasks/__init__.py`.
+- 6 new backend tests (759 pass, 2 skipped).
+
+### Fixed
+
+- Similarity skip (LLM not called) left the incident in `pending_approval` with no Action, so nothing could be approved.
+  It now reuses the action that fixed the past incident (parameters rebuilt for the new service, approval always
+  required, PolicyEngine applied). If no safe action exists, the incident is escalated with a reason.
+- A dry-run action was recorded in the learning engine as a correct diagnosis. Dry runs are no longer recorded.
+
+### Known issues (not fixed in 0.2.1)
+
+- The incident is set to RESOLVED right after execution, before post-action verification ends.
+  See `H3` in the local review backlog. It needs a design decision (new `verifying` status).
+- All issues listed under 0.2.0 still apply.
+
+
 ## [0.2.0] - 2026-11-19
 
 This release renames the project, moves the Claude integration to a current model,

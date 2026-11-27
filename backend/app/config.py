@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # Application
     app_name: str = "AutoSRE Backend"
-    app_version: str = "0.2.0"
+    app_version: str = "0.2.1"
     environment: Literal["development", "staging", "production"] = "development"
     debug: bool = Field(default=False, description="Enable debug mode")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
