@@ -17,7 +17,7 @@ from sqlalchemy import select
 import json as _json
 
 from app.config import settings
-from app.core.decision.action_selector import ActionSelector
+from app.core.decision.action_selector import ActionSelector, PolicyEngine
 from app.core.perception.anomaly_detector import AnomalyDetector, categorize_anomaly
 from app.core.reasoning.hypothesis_generator import HypothesisGenerator, rank_hypotheses
 from app.database import get_db_context
@@ -299,10 +299,31 @@ async def _run_analysis(incident_id: str) -> dict:
                                 "root_cause_reused": top_row.Postmortem.actual_root_cause,
                             },
                         }
-                        incident.status = IncidentStatus.PENDING_APPROVAL
-                        incident.pending_approval_at = datetime.now(timezone.utc)
+                        # The skip path used to set PENDING_APPROVAL with no Action,
+                        # so nothing could be approved. Reuse the action that fixed
+                        # the past incident. No safe action -> escalate to a human.
+                        reused = await _reuse_past_action(
+                            db, incident, top_row.Incident.id
+                        )
+                        if reused is not None:
+                            db.add(reused)
+                            incident.status = IncidentStatus.PENDING_APPROVAL
+                            incident.pending_approval_at = datetime.now(timezone.utc)
+                        else:
+                            incident.context = {
+                                **incident.context,
+                                "similarity_skip": {
+                                    **incident.context["similarity_skip"],
+                                    "no_action_reason": (
+                                        "no reusable action on the past incident, "
+                                        "or policy blocked it"
+                                    ),
+                                },
+                            }
+                            incident.status = IncidentStatus.ESCALATED
                         return {
                             "status": "similarity_skip",
+                            "action_reused": reused is not None,
                             "source_incident": str(top_row.Incident.id),
                             "composite_confidence": round(top_composite, 3),
                         }
@@ -498,3 +519,52 @@ async def _mark_incident_failed(incident_id: str) -> None:
                 incident.status = IncidentStatus.FAILED
     except Exception as e:
         logger.error(f"Failed to mark incident {incident_id} as FAILED: {e}")
+
+
+async def _reuse_past_action(db, incident: "Incident", source_incident_id) -> "Action | None":
+    """
+    Build a PENDING_APPROVAL Action from the action that resolved a past incident.
+
+    Returns None when the past incident has no succeeded action, or when the
+    PolicyEngine blocks that action type for the current service. The action
+    always requires approval, whatever the past one said.
+    """
+    stmt = (
+        select(Action)
+        .where(
+            Action.incident_id == source_incident_id,
+            Action.status == ActionStatus.SUCCEEDED,
+        )
+        .order_by(Action.created_at.desc())
+        .limit(1)
+    )
+    past = (await db.execute(stmt)).scalar_one_or_none()
+    if past is None:
+        return None
+
+    selector = ActionSelector()
+    allowed, reason = PolicyEngine().check(past.action_type, incident.affected_service)
+    if not allowed:
+        logger.warning(
+            f"Reused action {past.action_type.value} blocked for "
+            f"{incident.affected_service}: {reason}"
+        )
+        return None
+
+    return Action(
+        incident_id=incident.id,
+        action_type=past.action_type,
+        name=f"{past.action_type.value.replace('_', ' ').title()} - {incident.affected_service}",
+        description=f"Reused from resolved incident {source_incident_id}. {past.description}",
+        target_service=incident.affected_service,
+        target_resource=None,
+        risk_level=past.risk_level,
+        risk_score=past.risk_score,
+        blast_radius=past.blast_radius,
+        requires_approval=True,
+        parameters=selector.parameters_for(
+            past.action_type, incident.affected_service, incident.context
+        ),
+        execution_mode="dry_run" if settings.dry_run_mode else "live",
+        status=ActionStatus.PENDING_APPROVAL,
+    )

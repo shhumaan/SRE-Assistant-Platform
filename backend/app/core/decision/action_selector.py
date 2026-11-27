@@ -379,6 +379,20 @@ class ActionSelector:
         # But for safety, we default to requiring approval in MVP
         return True
 
+    def parameters_for(
+        self,
+        action_type: ActionType,
+        service_name: str,
+        service_context: dict | None = None,
+    ) -> dict:
+        """Public wrapper: fresh parameters for an action type on a service.
+
+        Used when an action is reused from a past incident. Old parameters
+        (for example replica counts) belong to the old service, so they must
+        be rebuilt for the new one.
+        """
+        return self._build_parameters(action_type, service_name, service_context)
+
     def _build_parameters(
         self,
         action_type: ActionType,
