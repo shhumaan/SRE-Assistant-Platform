@@ -1,5 +1,5 @@
 """
-Additional unit tests for app/services/notification_service.py
+Additional unit tests for app/people/notification_service.py
 
 Covers DB-driven paths:
 - send_incident_notification (lines 73-124)
@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.models.notification import (
+from app.people.models.notification import (
     NotificationChannel,
     NotificationPriority,
 )
@@ -34,8 +34,8 @@ def _make_service():
     mock_settings.notification_token_secret.get_secret_value.return_value = "test_secret"
     mock_settings.api_key.get_secret_value.return_value = "fallback"
 
-    with patch("app.services.notification_service.settings", mock_settings):
-        from app.services.notification_service import NotificationService
+    with patch("app.people.notification_service.settings", mock_settings):
+        from app.people.notification_service import NotificationService
         svc = NotificationService()
     return svc
 
@@ -225,7 +225,7 @@ class TestSendIncidentNotification:
         inc = _mock_incident()
         db = _make_db_with_engineer_and_incident(eng, inc)
 
-        with patch("app.services.notification_service.token_service") as mock_ts, \
+        with patch("app.people.notification_service.token_service") as mock_ts, \
              patch.object(svc, "_send_notification", AsyncMock(return_value=True)):
             mock_ts.generate_token.return_value = ("tok:eng:notif:sig", datetime.now(timezone.utc))
             await svc.send_incident_notification(
@@ -247,8 +247,8 @@ class TestSendIncidentNotification:
         mock_notif = MagicMock()
         mock_notif.id = uuid4()
 
-        with patch("app.services.notification_service.token_service") as mock_ts, \
-             patch("app.services.notification_service.Notification") as mock_notif_cls, \
+        with patch("app.people.notification_service.token_service") as mock_ts, \
+             patch("app.people.notification_service.Notification") as mock_notif_cls, \
              patch.object(svc, "_send_notification", AsyncMock(return_value=True)):
             mock_ts.generate_token.return_value = ("tok:eng:notif:sig", datetime.now(timezone.utc))
             mock_notif_cls.return_value = mock_notif
@@ -268,7 +268,7 @@ class TestSendIncidentNotification:
         inc = _mock_incident()
         db = _make_db_with_engineer_and_incident(eng, inc)
 
-        with patch("app.services.notification_service.token_service") as mock_ts, \
+        with patch("app.people.notification_service.token_service") as mock_ts, \
              patch.object(svc, "_send_notification", AsyncMock(return_value=True)):
             mock_ts.generate_token.return_value = ("tok:eng:notif:sig", datetime.now(timezone.utc))
             await svc.send_incident_notification(

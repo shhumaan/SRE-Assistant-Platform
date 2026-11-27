@@ -26,8 +26,8 @@ from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 
-from app.config import settings
-from app.database import close_db, get_db_context, init_db
+from app.common.config import settings
+from app.common.database import close_db, get_db_context, init_db
 
 # Configure structured logging
 logger = logging.getLogger()
@@ -100,8 +100,8 @@ async def _seed_engineers() -> None:
 
     from sqlalchemy import func, select
 
-    from app.models.engineer import Engineer
-    from app.models.on_call_schedule import OnCallPriority, OnCallSchedule
+    from app.people.models.engineer import Engineer
+    from app.people.models.on_call_schedule import OnCallPriority, OnCallSchedule
 
     try:
         async with get_db_context() as db:
@@ -223,8 +223,8 @@ async def _manage_demo_incidents() -> None:
 
     from sqlalchemy import delete, select
 
-    from app.core.simulation.scenario_runner import get_scenario_runner
-    from app.models.incident import Incident, IncidentStatus
+    from app.incidents.models.incident import Incident, IncidentStatus
+    from app.simulation.scenario_runner import get_scenario_runner
 
     try:
         runner = get_scenario_runner()
@@ -356,7 +356,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[Any, None]:
 
     # OpenTelemetry distributed tracing (before any DB/Redis/LLM calls)
     if settings.otel_enabled:
-        from app.core.telemetry import setup_telemetry
+        from app.common.telemetry import setup_telemetry
         setup_telemetry(service_name="autosre-backend", endpoint=settings.otel_endpoint)
 
     # Validate critical configuration
@@ -378,7 +378,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[Any, None]:
         await init_db()
 
     # Warm LearningEngine pattern cache from DB (non-fatal if DB has no patterns yet)
-    from app.services.learning_engine import get_learning_engine
+    from app.learning.learning_engine import get_learning_engine
     logger.info("Loading learned patterns from database...")
     await get_learning_engine().load_patterns_from_db()
 
@@ -402,11 +402,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[Any, None]:
     logger.info("Shutting down AutoSRE Backend...")
 
     # Close shared Redis connection pool (covers LLM cache, rate limiter, analytics, anomaly dedup)
-    from app.core.redis import close_redis
+    from app.common.redis import close_redis
     await close_redis()
 
     # Close Prometheus HTTP client
-    from app.services.prometheus_client import close_prometheus_client
+    from app.ingestion.prometheus_client import close_prometheus_client
     await close_prometheus_client()
 
     await close_db()
@@ -428,7 +428,7 @@ Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 # OpenTelemetry FastAPI instrumentation (no-op if OTel not enabled/installed)
 if settings.otel_enabled:
-    from app.core.telemetry import instrument_fastapi
+    from app.common.telemetry import instrument_fastapi
     instrument_fastapi(app)
 
 # Add security middleware (order matters - added first, executed last)
@@ -502,23 +502,18 @@ async def root():
 
 
 # Import and include API routers
-from app.api.dependencies import verify_api_key  # noqa: E402
-from app.api.v1 import (  # noqa: E402
-    actions,
-    analytics,
-    approvals,
-    demo_metrics,
-    incidents,
-    learning,
-    notifications,
-    on_call,
-    postmortems,
-    quick_incident,
-    simulator,
-    webhooks,
-)
-from app.api.v1.admin import engineers, reviews, usage  # noqa: E402
-from app.api.v1 import auth, stream  # noqa: E402
+from app.common.auth import api as auth  # noqa: E402
+from app.common.auth.dependencies import verify_api_key  # noqa: E402
+from app.execution.api import actions, approvals  # noqa: E402
+from app.incidents.api import incidents, quick_incident, stream  # noqa: E402
+from app.ingestion.api import demo_metrics, webhooks  # noqa: E402
+from app.learning.api import admin_reviews as reviews  # noqa: E402
+from app.learning.api import learning  # noqa: E402
+from app.people.api import admin_engineers as engineers  # noqa: E402
+from app.people.api import notifications, on_call  # noqa: E402
+from app.reporting.api import admin_usage as usage  # noqa: E402
+from app.reporting.api import analytics, postmortems  # noqa: E402
+from app.simulation.api import simulator  # noqa: E402
 
 # Auth routes (no API key required — they are the auth mechanism)
 app.include_router(

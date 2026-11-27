@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from app.services.llm_client import LLMCache, LLMClient, LLMResponse
+from app.common.llm_client import LLMCache, LLMClient, LLMResponse
 
 
 @pytest.mark.asyncio
@@ -23,7 +23,7 @@ async def test_llm_cache_hit_miss():
     mock_redis = AsyncMock()
     cache = LLMCache()
 
-    with patch("app.services.llm_client.get_redis", return_value=mock_redis):
+    with patch("app.common.llm_client.get_redis", return_value=mock_redis):
         # Test Miss — Redis returns None
         mock_redis.get.return_value = None
         result = await cache.get("prompt", "model", 0.1)
@@ -64,7 +64,7 @@ async def test_llm_client_uses_cache():
     client.temperature = 0.5
 
     # Mock the global llm_cache instance
-    with patch('app.services.llm_client.llm_cache') as mock_cache:
+    with patch('app.common.llm_client.llm_cache') as mock_cache:
         # Scenario 1: Cache Miss
         mock_cache.get = AsyncMock(return_value=None)
         mock_cache.set = AsyncMock()

@@ -28,8 +28,8 @@ os.environ.setdefault("AUTOSRE_API_KEY", "eval-harness-key")
 os.environ.setdefault("AUTOSRE_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
 os.environ.setdefault("AUTOSRE_REDIS_URL", "redis://localhost:6379/0")
 
-from app.core.perception.anomaly_detector import AnomalyDetection  # noqa: E402
-from app.core.reasoning.hypothesis_generator import (  # noqa: E402
+from app.detection.anomaly_detector import AnomalyDetection  # noqa: E402
+from app.diagnosis.hypothesis_generator import (  # noqa: E402
     Evidence,
     HypothesisItemLLM,
     calculate_hypothesis_confidence,

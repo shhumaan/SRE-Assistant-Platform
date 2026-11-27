@@ -1,5 +1,5 @@
 """
-Unit test for the on-demand embedding backfill task (app/worker/tasks/embedding.py).
+Unit test for the on-demand embedding backfill task (app/diagnosis/tasks/embedding.py).
 
 Verifies it queues embed_incident_task for incidents with a NULL embedding
 only — the whole point of the task is to find the gap, not to re-embed
@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 from uuid import uuid4
 
-from app.models.incident import Incident, IncidentSeverity, IncidentStatus
+from app.incidents.models.incident import Incident, IncidentSeverity, IncidentStatus
 
 
 def _make_incident(*, embedding: list[float] | None) -> Incident:
@@ -31,8 +31,8 @@ async def test_backfill_queues_only_incidents_missing_an_embedding(test_db):
     test_db.add_all([missing, present])
     await test_db.commit()
 
-    with patch("app.worker.tasks.embedding.embed_incident_task") as mock_task:
-        from app.worker.tasks.embedding import _backfill_missing
+    with patch("app.diagnosis.tasks.embedding.embed_incident_task") as mock_task:
+        from app.diagnosis.tasks.embedding import _backfill_missing
         result = await _backfill_missing(batch_size=200)
 
     assert result == {"status": "ok", "queued": 1}

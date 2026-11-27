@@ -3,7 +3,7 @@
 #   - dependency confidence boost (hypothesis about an upstream that is also failing)
 #   - cross-incident correlation (incidents sharing a common upstream, 5-min window)
 #
-# Loaded by app/services/dependency_graph.py (first match of
+# Loaded by app/diagnosis/dependency_graph.py (first match of
 # config/service_dependencies.yaml relative to the backend working dir).
 # The graph is a flat namespace, so the two sets below coexist; AutoSRE only ever
 # queries the services named in AUTOSRE_MONITORED_SERVICES for the active profile.

@@ -2,9 +2,9 @@
 import pytest
 from sqlalchemy import select
 
-from app.models.audit_log import AgentAuditLog, AuditEventType
-from app.models.hypothesis import Hypothesis
-from app.models.incident_pattern import IncidentPattern
+from app.common.audit.models import AgentAuditLog, AuditEventType
+from app.diagnosis.models.hypothesis import Hypothesis
+from app.learning.models.incident_pattern import IncidentPattern
 
 
 class TestIncidentsAPI:
@@ -29,7 +29,7 @@ class TestIncidentsAPI:
         from unittest.mock import patch
 
         with patch(
-            "app.worker.tasks.embedding.embed_incident_task.delay",
+            "app.diagnosis.tasks.embedding.embed_incident_task.delay",
             side_effect=RuntimeError("broker down"),
         ):
             response = await api_client.post("/api/v1/incidents", json=incident_create_payload)
@@ -165,7 +165,7 @@ class TestEscalateAndFeedback:
         assert body["severity"] == "critical"
 
     async def test_escalate_is_recorded_in_timeline(self, api_client, test_db, incident_factory):
-        from app.models.incident_event import IncidentEvent, IncidentEventType
+        from app.incidents.models.incident_event import IncidentEvent, IncidentEventType
 
         incident = await incident_factory(status="detected")
         await api_client.post(
@@ -223,7 +223,7 @@ class TestEscalateAndFeedback:
         assert response.status_code == 422
 
     async def test_feedback_is_recorded(self, api_client, test_db, incident_factory):
-        from app.models.incident_event import IncidentEvent, IncidentEventType
+        from app.incidents.models.incident_event import IncidentEvent, IncidentEventType
 
         incident = await incident_factory(status="pending_approval")
         response = await api_client.post(

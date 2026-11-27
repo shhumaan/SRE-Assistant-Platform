@@ -6,7 +6,7 @@
 #
 # The bearer token below is a literal, not ${AUTOSRE_ALERTMANAGER_WEBHOOK_TOKEN}
 # -- Alertmanager's config file has no env-var interpolation. Must match
-# backend/app/config.py's alertmanager_webhook_token exactly. Change both if
+# backend/app/common/config.py's alertmanager_webhook_token exactly. Change both if
 # you change one.
 route:
   receiver: autosre-webhook

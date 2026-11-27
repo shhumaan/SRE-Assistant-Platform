@@ -1,5 +1,5 @@
 """
-Unit tests for app/services/on_call_finder.py
+Unit tests for app/people/on_call_finder.py
 
 Covers OnCallResult and the DB-driven methods using AsyncMock.
 """
@@ -7,8 +7,8 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
-from app.models.on_call_schedule import OnCallPriority
-from app.services.on_call_finder import OnCallFinder, OnCallResult, on_call_finder
+from app.people.models.on_call_schedule import OnCallPriority
+from app.people.on_call_finder import OnCallFinder, OnCallResult, on_call_finder
 
 
 def _mock_engineer(name="Alice", email="alice@co.com", available=True):

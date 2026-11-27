@@ -162,7 +162,7 @@ services:
     # Handles high-frequency tasks: anomaly checks, embeddings, escalation checks.
     # Kept separate from the analysis queue so fast monitoring tasks are never
     # starved behind slow 3-8s LLM calls (and vice versa).
-    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=4 -Q celery
+    command: celery -A app.common.celery_app worker --loglevel=info --concurrency=4 -Q celery
     environment:
       <<: *backend-env
     depends_on:
@@ -173,7 +173,7 @@ services:
     volumes:
       - ./backend:/app
     healthcheck:
-      test: ["CMD", "celery", "-A", "app.worker.celery_app", "inspect", "ping", "--timeout=10"]
+      test: ["CMD", "celery", "-A", "app.common.celery_app", "inspect", "ping", "--timeout=10"]
       interval: 30s
       timeout: 15s
       retries: 3
@@ -187,7 +187,7 @@ services:
     # Dedicated pool for LLM analysis tasks (3-8s each).
     # concurrency=2 caps parallel LLM calls to avoid saturating the free-tier
     # API rate limit while still allowing pipelined analysis on burst incidents.
-    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2 -Q analysis
+    command: celery -A app.common.celery_app worker --loglevel=info --concurrency=2 -Q analysis
     environment:
       <<: *backend-env
     depends_on:
@@ -198,7 +198,7 @@ services:
     volumes:
       - ./backend:/app
     healthcheck:
-      test: ["CMD", "celery", "-A", "app.worker.celery_app", "inspect", "ping", "--timeout=10"]
+      test: ["CMD", "celery", "-A", "app.common.celery_app", "inspect", "ping", "--timeout=10"]
       interval: 30s
       timeout: 15s
       retries: 3
@@ -209,7 +209,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: autosre-celery-beat
-    command: celery -A app.worker.celery_app beat --loglevel=info
+    command: celery -A app.common.celery_app beat --loglevel=info
     environment:
       <<: *backend-env
     depends_on:

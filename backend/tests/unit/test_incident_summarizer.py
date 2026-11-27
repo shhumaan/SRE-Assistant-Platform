@@ -1,11 +1,11 @@
 """
-Unit tests for app/services/incident_summarizer.py
+Unit tests for app/diagnosis/incident_summarizer.py
 
 Uses MagicMock for the Incident ORM object — no DB needed.
 """
 from unittest.mock import MagicMock
 
-from app.services.incident_summarizer import (
+from app.diagnosis.incident_summarizer import (
     IncidentSummarizer,
     _infer_error_patterns,
 )
@@ -329,13 +329,13 @@ class TestIncidentSummarizerSummarize:
 
 class TestGetSummarizer:
     def test_returns_instance(self, monkeypatch):
-        import app.services.incident_summarizer as mod
+        import app.diagnosis.incident_summarizer as mod
         monkeypatch.setattr(mod, "_summarizer", None)
         s = mod.get_summarizer()
         assert isinstance(s, IncidentSummarizer)
 
     def test_returns_singleton(self, monkeypatch):
-        import app.services.incident_summarizer as mod
+        import app.diagnosis.incident_summarizer as mod
         summarizer = IncidentSummarizer()
         monkeypatch.setattr(mod, "_summarizer", summarizer)
         result = mod.get_summarizer()

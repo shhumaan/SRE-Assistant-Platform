@@ -1,5 +1,5 @@
 """
-Unit test for the retention cleanup task (app/worker/tasks/monitoring.py).
+Unit test for the retention cleanup task (app/scheduler/tasks.py).
 
 Uses the real test_db session (SQLite) so the actual `delete().where(created_at
 < cutoff)` query runs, not a mock — the risk here is an off-by-one or wrong
@@ -11,8 +11,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from sqlalchemy import select
 
-from app.models.audit_log import AgentAuditLog
-from app.models.incident import Incident, IncidentStatus
+from app.common.audit.models import AgentAuditLog
+from app.incidents.models.incident import Incident, IncidentStatus
 
 
 async def _make_log(db, *, days_old: int) -> AgentAuditLog:
@@ -48,8 +48,8 @@ async def test_retention_cleanup_deletes_only_rows_past_the_window(test_db):
     mock_settings.audit_log_retention_days = 30          # enabled — 45d old row is past the window
     mock_settings.incident_retention_days = 0             # disabled — must not touch incidents
 
-    with patch("app.config.settings", mock_settings):
-        from app.worker.tasks.monitoring import _retention_cleanup
+    with patch("app.common.config.settings", mock_settings):
+        from app.scheduler.tasks import _retention_cleanup
         result = await _retention_cleanup()
 
     assert result["deleted"] == {"agent_audit_logs": 1}
@@ -70,8 +70,8 @@ async def test_retention_cleanup_is_a_noop_when_all_windows_disabled(test_db):
     mock_settings.audit_log_retention_days = 0  # default — disabled
     mock_settings.incident_retention_days = 0  # default — disabled
 
-    with patch("app.config.settings", mock_settings):
-        from app.worker.tasks.monitoring import _retention_cleanup
+    with patch("app.common.config.settings", mock_settings):
+        from app.scheduler.tasks import _retention_cleanup
         result = await _retention_cleanup()
 
     assert result["deleted"] == {}
@@ -96,8 +96,8 @@ async def test_retention_cleanup_deletes_terminal_incidents_past_the_window(
     mock_settings.audit_log_retention_days = 0
     mock_settings.incident_retention_days = 30
 
-    with patch("app.config.settings", mock_settings):
-        from app.worker.tasks.monitoring import _retention_cleanup
+    with patch("app.common.config.settings", mock_settings):
+        from app.scheduler.tasks import _retention_cleanup
         result = await _retention_cleanup()
 
     assert result["deleted"] == {"incidents": 1}
@@ -120,8 +120,8 @@ async def test_retention_cleanup_never_deletes_active_incidents_even_if_old(
     mock_settings.audit_log_retention_days = 0
     mock_settings.incident_retention_days = 30
 
-    with patch("app.config.settings", mock_settings):
-        from app.worker.tasks.monitoring import _retention_cleanup
+    with patch("app.common.config.settings", mock_settings):
+        from app.scheduler.tasks import _retention_cleanup
         result = await _retention_cleanup()
 
     assert result["deleted"] == {"incidents": 0}
@@ -141,8 +141,8 @@ async def test_retention_cleanup_incidents_disabled_by_default(test_db, incident
     mock_settings.audit_log_retention_days = 0
     mock_settings.incident_retention_days = 0  # default — disabled
 
-    with patch("app.config.settings", mock_settings):
-        from app.worker.tasks.monitoring import _retention_cleanup
+    with patch("app.common.config.settings", mock_settings):
+        from app.scheduler.tasks import _retention_cleanup
         result = await _retention_cleanup()
 
     assert result["deleted"] == {}

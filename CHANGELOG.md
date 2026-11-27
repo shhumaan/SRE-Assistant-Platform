@@ -10,6 +10,25 @@ section below, run the tests, commit, then `git tag -a vX.Y.Z -m "AutoSRE X.Y.Z"
 
 ## [Unreleased]
 
+### Changed
+
+- Backend restructured into a modular monolith (plan deliverable D1). Code now lives in domain modules under
+  `backend/app/`: `common`, `incidents`, `ingestion`, `detection`, `diagnosis`, `decision`, `execution`,
+  `verification`, `learning`, `people`, `reporting`, `simulation` and `scheduler`. No behaviour change: the
+  OpenAPI schema, the database DDL and the Celery configuration are identical to 0.2.1, and the same 759 tests pass.
+- **Breaking for deployments:** the Celery app is now `app.common.celery_app` (was `app.worker.celery_app`).
+  `docker-compose.yml` and `k8s/` are updated. Celery task names are unchanged, so queued tasks still run.
+- **Breaking for code that imports the backend:** every module path changed (for example
+  `app.services.llm_client` is now `app.common.llm_client`).
+- Models are registered by `app/model_registry.py`, which `app/__init__.py` imports.
+- `app.common.async_run` no longer imports domain modules. Modules with loop-bound singletons register a reset
+  hook with `register_loop_reset`. The manual self-check moved to `backend/scripts/check_async_run.py`.
+
+### Added
+
+- `import-linter` contracts in `backend/pyproject.toml`: `app.common` imports no domain module, and only the
+  composition roots import `app.main`. Run `lint-imports` from `backend/`.
+
 ## [0.2.1] - 2026-11-26
 
 ### Added

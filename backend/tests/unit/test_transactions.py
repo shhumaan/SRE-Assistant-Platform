@@ -1,5 +1,5 @@
 """
-Unit tests for app/utils/transactions.py
+Unit tests for app/common/transactions.py
 
 Uses a mock AsyncSession to test transaction context manager behavior.
 """
@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from app.utils.transactions import transaction, with_transaction
+from app.common.transactions import transaction, with_transaction
 
 
 def _make_db(in_transaction: bool = False) -> AsyncMock:

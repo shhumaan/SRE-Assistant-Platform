@@ -34,7 +34,7 @@ CHANGELOG = ROOT / "CHANGELOG.md"
 # (file, regex with ONE group around the version, expected minimum matches)
 TARGETS: list[tuple[Path, str, int]] = [
     (ROOT / "backend" / "pyproject.toml", r'(?m)^version = "([^"]+)"', 1),
-    (ROOT / "backend" / "app" / "config.py", r'app_version: str = "([^"]+)"', 1),
+    (ROOT / "backend" / "app" / "common" / "config.py", r'app_version: str = "([^"]+)"', 1),
     (ROOT / "frontend" / "package.json", r'(?m)^  "version": "([^"]+)"', 1),
     (
         ROOT / "frontend" / "package-lock.json",

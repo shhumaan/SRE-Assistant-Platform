@@ -1,5 +1,5 @@
 """
-Additional unit tests for app/utils/deduplication.py
+Additional unit tests for app/incidents/deduplication.py
 
 Covers the fuzzy-match path (lines 282-298) and commit/rollback branches
 in create_or_update_incident (lines 401-404, 429-432).
@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.utils.deduplication import (
+from app.incidents.deduplication import (
     create_or_update_incident,
     find_duplicate_incident,
 )
@@ -140,7 +140,7 @@ class TestCreateOrUpdateCommitException:
         db.commit = AsyncMock(side_effect=Exception("commit failed"))
 
         # Patch find_duplicate_incident to return our duplicate
-        with patch("app.utils.deduplication.find_duplicate_incident",
+        with patch("app.incidents.deduplication.find_duplicate_incident",
                    AsyncMock(return_value=duplicate)):
             with pytest.raises(Exception, match="commit failed"):
                 await create_or_update_incident(
@@ -162,7 +162,7 @@ class TestCreateOrUpdateCommitException:
         db.rollback = AsyncMock()
         db.commit = AsyncMock(side_effect=Exception("disk full"))
 
-        with patch("app.utils.deduplication.find_duplicate_incident",
+        with patch("app.incidents.deduplication.find_duplicate_incident",
                    AsyncMock(return_value=None)):
             with pytest.raises(Exception, match="disk full"):
                 await create_or_update_incident(
@@ -189,7 +189,7 @@ class TestCreateOrUpdateCommitException:
         db.flush = AsyncMock()
         db.commit = AsyncMock()
 
-        with patch("app.utils.deduplication.find_duplicate_incident",
+        with patch("app.incidents.deduplication.find_duplicate_incident",
                    AsyncMock(return_value=duplicate)):
             incident, created = await create_or_update_incident(
                 db=db,
@@ -210,7 +210,7 @@ class TestCreateOrUpdateCommitException:
         db.add = MagicMock()
         db.commit = AsyncMock()
 
-        with patch("app.utils.deduplication.find_duplicate_incident",
+        with patch("app.incidents.deduplication.find_duplicate_incident",
                    AsyncMock(return_value=None)):
             incident, created = await create_or_update_incident(
                 db=db,
@@ -238,7 +238,7 @@ class TestCreateOrUpdateCommitException:
         db.commit = AsyncMock()
         db.refresh = AsyncMock()
 
-        with patch("app.utils.deduplication.find_duplicate_incident",
+        with patch("app.incidents.deduplication.find_duplicate_incident",
                    AsyncMock(return_value=duplicate)):
             incident, created = await create_or_update_incident(
                 db=db,
@@ -253,7 +253,7 @@ class TestCreateOrUpdateCommitException:
 
         assert created is False
         # Severity should be escalated — IncidentSeverity enum value
-        from app.models.incident import IncidentSeverity
+        from app.incidents.models.incident import IncidentSeverity
         assert duplicate.severity == IncidentSeverity.HIGH
         # Metrics should be merged (cpu=50 from original + mem=80 from new)
         assert duplicate.metrics_snapshot.get("mem") == 80

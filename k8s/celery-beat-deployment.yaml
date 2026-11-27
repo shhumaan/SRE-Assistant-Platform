@@ -30,7 +30,7 @@ spec:
           command:
             - celery
             - -A
-            - app.worker.celery_app
+            - app.common.celery_app
             - beat
             - --loglevel=info
           envFrom:

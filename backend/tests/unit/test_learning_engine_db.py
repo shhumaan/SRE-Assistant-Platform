@@ -1,5 +1,5 @@
 """
-Additional unit tests for app/services/learning_engine.py
+Additional unit tests for app/learning/learning_engine.py
 
 Focuses on DB-backed paths not covered by test_learning_engine.py:
 - get_pattern: DB hit → PatternSignature cached in L1
@@ -9,7 +9,7 @@ Focuses on DB-backed paths not covered by test_learning_engine.py:
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from app.services.learning_engine import _SEED_PATTERNS, LearningEngine, PatternSignature
+from app.learning.learning_engine import _SEED_PATTERNS, LearningEngine, PatternSignature
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -75,7 +75,7 @@ class TestGetPatternDbHit:
             db.execute = AsyncMock(return_value=mock_result)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.get_pattern("payment-service", "memory_leak")
 
         assert result is not None
@@ -99,7 +99,7 @@ class TestGetPatternDbHit:
             db.execute = AsyncMock(return_value=mock_result)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.get_pattern("payment-service", "memory_leak")
 
         assert result is not None
@@ -125,7 +125,7 @@ class TestLoadPatternsFromDb:
             db.execute = AsyncMock(return_value=mock_result)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             await engine.load_patterns_from_db()
 
         assert "svc-a:memory_leak" in engine.patterns
@@ -144,7 +144,7 @@ class TestLoadPatternsFromDb:
             db.execute = AsyncMock(return_value=mock_result)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             await engine.load_patterns_from_db()
 
         assert engine.patterns == {}
@@ -152,7 +152,7 @@ class TestLoadPatternsFromDb:
     async def test_load_patterns_exception_is_swallowed(self):
         engine = LearningEngine()
 
-        with patch("app.services.learning_engine.get_db_context") as mock_ctx:
+        with patch("app.learning.learning_engine.get_db_context") as mock_ctx:
             mock_ctx.side_effect = Exception("DB unavailable")
             # Should not raise
             await engine.load_patterns_from_db()
@@ -172,7 +172,7 @@ class TestLoadPatternsFromDb:
             db.execute = AsyncMock(return_value=mock_result)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             await engine.load_patterns_from_db()
 
         key = "payment-service:memory_leak"
@@ -207,7 +207,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights(days=30)
 
         assert isinstance(result, dict)
@@ -228,7 +228,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights()
 
         assert result["resolution_rate"] == 0.0
@@ -237,7 +237,7 @@ class TestGenerateInsights:
     async def test_generate_insights_exception_returns_empty_dict(self):
         engine = LearningEngine()
 
-        with patch("app.services.learning_engine.get_db_context") as mock_ctx:
+        with patch("app.learning.learning_engine.get_db_context") as mock_ctx:
             mock_ctx.side_effect = Exception("connection error")
             result = await engine.generate_insights()
 
@@ -253,7 +253,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights()
 
         assert result["patterns_learned"] == 1
@@ -267,7 +267,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights()
 
         assert result["seed_patterns_available"] == len(_SEED_PATTERNS)
@@ -282,7 +282,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights()
 
         assert result["avg_resolution_time_seconds"] == 600
@@ -298,7 +298,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights()
 
         assert result["top1_accuracy"] is None
@@ -312,7 +312,7 @@ class TestGenerateInsights:
             db = await self._make_multi_scalar_db(values)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_ctx()):
             result = await engine.generate_insights(days=7)
 
         assert result["period_days"] == 7

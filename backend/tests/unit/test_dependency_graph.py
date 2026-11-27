@@ -1,5 +1,5 @@
 """
-Unit tests for app/services/dependency_graph.py
+Unit tests for app/diagnosis/dependency_graph.py
 
 Pure in-memory logic — no DB or HTTP deps needed.
 Uses programmatic population to avoid file-system complexity.
@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import yaml
 
-from app.services.dependency_graph import (
+from app.diagnosis.dependency_graph import (
     DependencyGraph,
     ServiceDependency,
 )
@@ -298,14 +298,14 @@ class TestGetAllServices:
 
 class TestGetDependencyGraph:
     def test_returns_instance(self, monkeypatch):
-        import app.services.dependency_graph as mod
+        import app.diagnosis.dependency_graph as mod
         monkeypatch.setattr(mod, "_dependency_graph", None)
         monkeypatch.setattr(DependencyGraph, "_load_dependencies", lambda self: None)
         result = mod.get_dependency_graph()
         assert isinstance(result, DependencyGraph)
 
     def test_singleton(self, monkeypatch):
-        import app.services.dependency_graph as mod
+        import app.diagnosis.dependency_graph as mod
         graph = _make_graph_with_services({})
         monkeypatch.setattr(mod, "_dependency_graph", graph)
         result = mod.get_dependency_graph()

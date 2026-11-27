@@ -1,5 +1,5 @@
 """
-Unit tests for app/services/token_service.py
+Unit tests for app/people/token_service.py
 
 Uses patched settings to avoid needing real secret values.
 """
@@ -10,7 +10,7 @@ from uuid import uuid4
 
 def _make_token_service():
     """Create a TokenService with a test secret."""
-    from app.services.token_service import TokenService
+    from app.people.token_service import TokenService
 
     svc = TokenService.__new__(TokenService)
     svc._secret = b"test_secret_key_for_unit_tests"
@@ -25,8 +25,8 @@ class TestTokenServiceInit:
         mock_settings.notification_token_secret.get_secret_value.return_value = "my_notif_secret"
         mock_settings.api_key.get_secret_value.return_value = "api_key_fallback"
 
-        with patch("app.services.token_service.settings", mock_settings):
-            from app.services.token_service import TokenService
+        with patch("app.people.token_service.settings", mock_settings):
+            from app.people.token_service import TokenService
             svc = TokenService()
             assert svc._secret == b"my_notif_secret"
 
@@ -36,8 +36,8 @@ class TestTokenServiceInit:
         mock_settings.notification_token_secret.get_secret_value.return_value = ""
         mock_settings.api_key.get_secret_value.return_value = "fallback_api_key"
 
-        with patch("app.services.token_service.settings", mock_settings):
-            from app.services.token_service import TokenService
+        with patch("app.people.token_service.settings", mock_settings):
+            from app.people.token_service import TokenService
             svc = TokenService()
             assert svc._secret == b"fallback_api_key"
 

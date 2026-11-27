@@ -6,7 +6,7 @@
 [CmdletBinding()]
 param(
     [int]$Runs = 12,
-    # Must clear app.services.prometheus_client.py's default lookback_minutes=5 --
+    # Must clear app.ingestion.prometheus_client.py's default lookback_minutes=5 --
     # a shorter gap leaves the previous run's spike inside the detector's own
     # baseline window and silently kills detection on the next run (confirmed
     # live: a 4-5 min gap was NOT enough, see benchmark-run.ps1's commit message).

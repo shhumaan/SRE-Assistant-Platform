@@ -30,6 +30,6 @@ def test_all_version_strings_agree(capsys):
 
 
 def test_backend_reports_the_released_version():
-    from app.config import settings
+    from app.common.config import settings
 
     assert settings.app_version == _load().read_version()

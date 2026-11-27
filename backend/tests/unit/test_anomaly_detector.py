@@ -11,12 +11,12 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.core.perception.anomaly_detector import (
+from app.detection.anomaly_detector import (
     AnomalyDetection,
     AnomalyDetector,
     categorize_anomaly,
 )
-from app.services.prometheus_client import MetricDataPoint, MetricResult
+from app.ingestion.prometheus_client import MetricDataPoint, MetricResult
 
 
 @pytest.fixture

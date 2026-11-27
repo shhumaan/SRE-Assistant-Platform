@@ -201,7 +201,7 @@ try {
         # Confirmed live (2026-09-14): ambient alertmanager_webhook noise on
         # $FailNode (unrelated alerts -- latency/request-rate drift from this
         # benchmark's own repeated traffic) shares the SAME per-service dedup
-        # lock as the poll-based detector (app/api/v1/webhooks.py: "Both paths
+        # lock as the poll-based detector (app/ingestion/api/webhooks.py: "Both paths
         # share the same dedup window"). That noise was winning the lock every
         # single cycle, starving the real error_rate detection 6/6 runs
         # straight. Clear the lock on every loop tick (~5s) so the poll cycle

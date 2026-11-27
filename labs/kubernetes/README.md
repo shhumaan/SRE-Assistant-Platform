@@ -111,7 +111,7 @@ Ran end-to-end against a real `kind` cluster (not just reviewed as code):
    matching every other kind-lab override already in that file) and moving
    this lab's Prometheus to host port **9091** (`kind-config.yaml`).
 2. **Stale event-loop bug, different singleton**: `embed_incident_task` and
-   `backfill_missing_embeddings_task` (`app/worker/tasks/embedding.py`) called
+   `backfill_missing_embeddings_task` (`app/diagnosis/tasks/embedding.py`) called
    bare `asyncio.run()` instead of the project's `run_async()` helper — the
    only thing that disposes the shared SQLAlchemy engine pool between
    `asyncio.run()` calls on the same Celery worker fork. Left unfixed, the
@@ -122,7 +122,7 @@ Ran end-to-end against a real `kind` cluster (not just reviewed as code):
    `labs/integration/README.md`), just a different singleton this time.
    Fixed by switching both call sites to `run_async()`; added
    `backend/tests/unit/test_async_run_usage.py`, which statically fails if
-   any file under `app/worker/tasks/` calls bare `asyncio.run()` outside the
+   any Celery task module calls bare `asyncio.run()` outside the
    one documented exception. Confirmed zero recurrences in 10+ minutes of
    live traffic after the fix (previously: 6 occurrences in 5 minutes).
 

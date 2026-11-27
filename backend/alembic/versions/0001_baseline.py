@@ -27,19 +27,19 @@ depends_on: str | Sequence[str] | None = None
 
 def _load_all_models():
     """Import every model so that Base.metadata knows all tables."""
-    from app.models import Base
-    from app.models.action import Action  # noqa: F401
-    from app.models.audit_log import AgentAuditLog  # noqa: F401
-    from app.models.engineer import Engineer  # noqa: F401
-    from app.models.engineer_review import EngineerReview  # noqa: F401
-    from app.models.hypothesis import Hypothesis  # noqa: F401
-    from app.models.incident import Incident  # noqa: F401
-    from app.models.incident_event import IncidentEvent  # noqa: F401
-    from app.models.incident_pattern import IncidentPattern  # noqa: F401
-    from app.models.notification import Notification  # noqa: F401
-    from app.models.on_call_schedule import OnCallSchedule  # noqa: F401
-    from app.models.postmortem import Postmortem  # noqa: F401
-    from app.models.user import User  # noqa: F401
+    from app.common.audit.models import AgentAuditLog  # noqa: F401
+    from app.common.auth.models import User  # noqa: F401
+    from app.common.db_base import Base
+    from app.diagnosis.models.hypothesis import Hypothesis  # noqa: F401
+    from app.execution.models.action import Action  # noqa: F401
+    from app.incidents.models.incident import Incident  # noqa: F401
+    from app.incidents.models.incident_event import IncidentEvent  # noqa: F401
+    from app.learning.models.engineer_review import EngineerReview  # noqa: F401
+    from app.learning.models.incident_pattern import IncidentPattern  # noqa: F401
+    from app.people.models.engineer import Engineer  # noqa: F401
+    from app.people.models.notification import Notification  # noqa: F401
+    from app.people.models.on_call_schedule import OnCallSchedule  # noqa: F401
+    from app.reporting.models.postmortem import Postmortem  # noqa: F401
 
     return Base
 

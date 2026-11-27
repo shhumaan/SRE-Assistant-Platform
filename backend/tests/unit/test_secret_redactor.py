@@ -1,10 +1,10 @@
 """
-Unit tests for app/services/secret_redactor.py
+Unit tests for app/common/secret_redactor.py
 
 Covers all secret patterns and edge cases.
 """
 
-from app.services.secret_redactor import redact_secrets
+from app.common.secret_redactor import redact_secrets
 
 
 class TestRedactSecrets:

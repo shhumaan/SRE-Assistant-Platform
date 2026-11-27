@@ -9,7 +9,7 @@
 param(
     [int]$Runs = 6,
     # Same 5-min lookback_minutes baseline requirement as the kind-lab
-    # benchmark (app.services.prometheus_client.py) -- a shorter gap leaves
+    # benchmark (app.ingestion.prometheus_client.py) -- a shorter gap leaves
     # the previous run's spike inside the detector's own baseline window and
     # silently kills detection on the next run. Reusing the same proven value.
     [int]$QuietSec = 330,

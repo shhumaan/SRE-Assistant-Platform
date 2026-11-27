@@ -59,27 +59,27 @@ See [PHASE3_ENHANCEMENTS.md](./PHASE3_ENHANCEMENTS.md) for detailed documentatio
 
 ## Key Features
 
-### 1. **Perception Layer** (`app/core/perception/`)
+### 1. **Perception Layer** (`app/detection/`)
 - **Anomaly Detection**: Statistical z-score based detection with configurable thresholds
 - **Metrics Ingestion**: Prometheus integration for time-series data
 - **Multi-Signal Correlation**: Analyzes multiple metrics simultaneously
 
-### 2. **Reasoning Module** (`app/core/reasoning/`)
+### 2. **Reasoning Module** (`app/diagnosis/`)
 - **LLM-Powered Hypothesis Generation**: Uses Claude/GPT for root cause analysis
 - **Evidence-Based Ranking**: Hypotheses ranked by confidence with supporting evidence
 - **Chain-of-Thought Reasoning**: LLM provides explainable reasoning
 
-### 3. **Decision Module** (`app/core/decision/`)
+### 3. **Decision Module** (`app/decision/`)
 - **Action Selection**: Rule-based action recommendation with risk assessment
 - **Confidence-Aware Approval**: Low confidence triggers human review
 - **Risk Scoring**: Multi-factor risk calculation (action type, confidence, service tier)
 
-### 4. **Execution Layer** (`app/core/execution/`)
+### 4. **Execution Layer** (`app/execution/`)
 - **Dry-Run Mode**: Safe testing without actual execution
 - **Action Tracking**: Full audit trail of all actions
 - **Rollback Support**: Action rollback capability
 
-### 5. **Human-in-the-Loop** (`app/api/v1/approvals.py`)
+### 5. **Human-in-the-Loop** (`app/execution/api/approvals.py`)
 - **Approval Workflow**: Human review for high-risk actions
 - **Rejection Feedback**: Captures reasoning for model improvement
 - **Escalation**: Routes complex cases to human operators

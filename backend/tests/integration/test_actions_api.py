@@ -77,7 +77,7 @@ class TestActionsAPI:
         """A dry run changes no real system, so it must not count as a correct diagnosis."""
         engine = MagicMock()
         engine.capture_outcome = AsyncMock()
-        with patch("app.api.v1.actions.get_learning_engine", return_value=engine):
+        with patch("app.execution.api.actions.get_learning_engine", return_value=engine):
             response = await api_client.post(f"/api/v1/actions/{approved_action.id}/execute")
 
         assert response.status_code == 200

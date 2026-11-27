@@ -12,8 +12,8 @@ Senior Engineering Note:
 """
 from datetime import datetime, timedelta
 
-from app.core.perception.anomaly_detector import AnomalyDetection
-from app.core.perception.signal_correlator import (
+from app.detection.anomaly_detector import AnomalyDetection
+from app.detection.signal_correlator import (
     Signal,
     SignalCorrelator,
     SignalType,

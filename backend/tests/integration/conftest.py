@@ -15,17 +15,17 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.reasoning.hypothesis_generator import (
+from app.common.database import get_db
+from app.common.llm_client import LLMResponse
+from app.diagnosis.hypothesis_generator import (
     Evidence,
     HypothesesResponse,
     HypothesisItem,
 )
-from app.database import get_db
+from app.diagnosis.models.hypothesis import Hypothesis
+from app.execution.models.action import Action, ActionStatus
+from app.incidents.models.incident import Incident, IncidentSeverity, IncidentStatus
 from app.main import app
-from app.models.action import Action, ActionStatus
-from app.models.hypothesis import Hypothesis
-from app.models.incident import Incident, IncidentSeverity, IncidentStatus
-from app.services.llm_client import LLMResponse
 
 # ============================================================================
 # API Test Client with Dependency Overrides
@@ -59,8 +59,8 @@ async def api_client(
     async def override_get_db():
         yield test_db
 
-    from app.api.dependencies import verify_api_key
-    from app.api.rate_limit import llm_rate_limit
+    from app.common.auth.dependencies import verify_api_key
+    from app.common.rate_limit import llm_rate_limit
 
     async def override_rate_limit():
         pass
@@ -76,9 +76,9 @@ async def api_client(
     # incidents.py no longer imports get_llm_client / get_prometheus_client directly —
     # after the Celery refactor, /analyze enqueues a task via celery_app.send_task().
     # We mock send_task so integration tests don't require a running broker.
-    with patch("app.worker.celery_app.celery_app.send_task", return_value=MagicMock(id="test-task-id")), \
-         patch("app.api.v1.quick_incident.get_llm_client", return_value=mock_llm_client), \
-         patch("app.api.v1.quick_incident.get_prometheus_client", return_value=mock_prometheus_client):
+    with patch("app.common.celery_app.celery_app.send_task", return_value=MagicMock(id="test-task-id")), \
+         patch("app.incidents.api.quick_incident.get_llm_client", return_value=mock_llm_client), \
+         patch("app.incidents.api.quick_incident.get_prometheus_client", return_value=mock_prometheus_client):
 
         async with AsyncClient(
             transport=ASGITransport(app=app),

@@ -154,9 +154,9 @@ async def test_without_services():
 async def run_direct_llm_test() -> bool:
     """Run direct LLM test without any services."""
     try:
-        from app.core.perception.anomaly_detector import AnomalyDetection
-        from app.core.reasoning.hypothesis_generator import HypothesisGenerator
-        from app.services.llm_client import get_llm_client
+        from app.detection.anomaly_detector import AnomalyDetection
+        from app.diagnosis.hypothesis_generator import HypothesisGenerator
+        from app.common.llm_client import get_llm_client
 
         # Create simulated anomalies (no real metrics needed)
         anomalies = [

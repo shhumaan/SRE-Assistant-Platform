@@ -1,13 +1,13 @@
 """
-Unit tests for app/services/audit_service.py
+Unit tests for app/common/audit/service.py
 
 Uses AsyncMock for DB sessions.
 """
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
-from app.models.audit_log import AgentAuditLog, AuditEventType
-from app.services.audit_service import write_audit_log
+from app.common.audit.models import AgentAuditLog, AuditEventType
+from app.common.audit.service import write_audit_log
 
 INCIDENT_ID = uuid4()
 ACTION_ID = uuid4()

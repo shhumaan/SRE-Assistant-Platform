@@ -9,8 +9,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from app.core.perception.anomaly_detector import AnomalyDetection
-from app.services.prometheus_client import MetricDataPoint, MetricResult
+from app.detection.anomaly_detector import AnomalyDetection
+from app.ingestion.prometheus_client import MetricDataPoint, MetricResult
 
 # ============================================================================
 # Anomaly Detector Test Fixtures
@@ -104,7 +104,7 @@ def sample_metric_signal():
     """
     Sample metric signal for correlation testing.
     """
-    from app.core.perception.signal_correlator import Signal, SignalType
+    from app.detection.signal_correlator import Signal, SignalType
 
     return Signal(
         signal_type=SignalType.METRIC,
@@ -123,7 +123,7 @@ def sample_log_signal():
     """
     Sample log signal for correlation testing.
     """
-    from app.core.perception.signal_correlator import Signal, SignalType
+    from app.detection.signal_correlator import Signal, SignalType
 
     return Signal(
         signal_type=SignalType.LOG,
@@ -142,7 +142,7 @@ def sample_trace_signal():
     """
     Sample trace signal for correlation testing.
     """
-    from app.core.perception.signal_correlator import Signal, SignalType
+    from app.detection.signal_correlator import Signal, SignalType
 
     return Signal(
         signal_type=SignalType.TRACE,
@@ -169,7 +169,7 @@ def uncorrelated_signals():
     """
     Signals from different services (should not correlate).
     """
-    from app.core.perception.signal_correlator import Signal, SignalType
+    from app.detection.signal_correlator import Signal, SignalType
 
     now = datetime.utcnow()
     return [
@@ -301,7 +301,7 @@ def memory_leak_hypothesis():
     """
     Sample hypothesis for memory leak scenario.
     """
-    from app.core.reasoning.hypothesis_generator import Evidence, HypothesisItem
+    from app.diagnosis.hypothesis_generator import Evidence, HypothesisItem
 
     return HypothesisItem(
         description="Memory leak in cache layer",
@@ -324,7 +324,7 @@ def cpu_spike_hypothesis():
     """
     Sample hypothesis for CPU spike scenario.
     """
-    from app.core.reasoning.hypothesis_generator import Evidence, HypothesisItem
+    from app.diagnosis.hypothesis_generator import Evidence, HypothesisItem
 
     return HypothesisItem(
         description="CPU spike due to infinite loop in request handler",
@@ -347,7 +347,7 @@ def database_issue_hypothesis():
     """
     Sample hypothesis for database issue.
     """
-    from app.core.reasoning.hypothesis_generator import Evidence, HypothesisItem
+    from app.diagnosis.hypothesis_generator import Evidence, HypothesisItem
 
     return HypothesisItem(
         description="Database connection pool exhausted",

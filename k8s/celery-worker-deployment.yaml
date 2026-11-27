@@ -22,7 +22,7 @@ spec:
           command:
             - celery
             - -A
-            - app.worker.celery_app
+            - app.common.celery_app
             - worker
             - --loglevel=info
             - --concurrency=4
@@ -38,7 +38,7 @@ spec:
               command:
                 - celery
                 - -A
-                - app.worker.celery_app
+                - app.common.celery_app
                 - inspect
                 - ping
                 - --timeout=10

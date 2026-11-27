@@ -1,5 +1,5 @@
 """
-Unit tests for app/services/incident_assigner.py
+Unit tests for app/people/incident_assigner.py
 
 Covers AssignmentResult, auto_assign (on_call + load_balanced strategies),
 assign_manual, unassign, _assign_engineer, _unassign_engineer,
@@ -8,7 +8,7 @@ and _send_assignment_notification error handling.
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
-from app.services.incident_assigner import (
+from app.people.incident_assigner import (
     AssignmentResult,
     AssignmentStrategy,
     IncidentAssigner,
@@ -125,8 +125,8 @@ class TestAutoAssignOnCall:
         on_call_result = _mock_on_call_result(eng)
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.on_call_finder") as mock_finder, \
-             patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.on_call_finder") as mock_finder, \
+             patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_finder.find_on_call_engineer = AsyncMock(return_value=on_call_result)
             mock_logger.log = AsyncMock()
@@ -151,8 +151,8 @@ class TestAutoAssignOnCall:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.on_call_finder") as mock_finder, \
-             patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.on_call_finder") as mock_finder, \
+             patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_finder.find_on_call_engineer = AsyncMock(return_value=on_call_result)
             mock_logger.log = AsyncMock()
@@ -173,8 +173,8 @@ class TestAutoAssignOnCall:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.on_call_finder") as mock_finder, \
-             patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.on_call_finder") as mock_finder, \
+             patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_finder.find_on_call_engineer = AsyncMock(return_value=None)
             mock_logger.log = AsyncMock()
@@ -193,7 +193,7 @@ class TestAutoAssignOnCall:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.on_call_finder") as mock_finder:
+        with patch("app.people.incident_assigner.on_call_finder") as mock_finder:
             mock_finder.find_on_call_engineer = AsyncMock(return_value=None)
             result = await assigner.auto_assign(db, inc, AssignmentStrategy.ON_CALL)
 
@@ -217,7 +217,7 @@ class TestAutoAssignLoadBalanced:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_logger.log = AsyncMock()
             result = await assigner.auto_assign(db, inc, AssignmentStrategy.LOAD_BALANCED)
@@ -267,7 +267,7 @@ class TestAutoAssignLoadBalanced:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_logger.log = AsyncMock()
             result = await assigner.auto_assign(db, inc, AssignmentStrategy.LOAD_BALANCED)
@@ -288,7 +288,7 @@ class TestAssignManual:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_logger.log = AsyncMock()
             result = await assigner.assign_manual(db, inc, eng.id)
@@ -327,7 +327,7 @@ class TestAssignManual:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_logger.log = AsyncMock()
             result = await assigner.assign_manual(db, inc, eng.id, force=True)
@@ -345,7 +345,7 @@ class TestAssignManual:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger, \
+        with patch("app.people.incident_assigner.event_logger") as mock_logger, \
              patch.object(assigner, "_send_assignment_notification", AsyncMock()):
             mock_logger.log = AsyncMock()
             result = await assigner.assign_manual(db, inc, eng.id)
@@ -367,7 +367,7 @@ class TestUnassign:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger:
+        with patch("app.people.incident_assigner.event_logger") as mock_logger:
             mock_logger.log = AsyncMock()
             result = await assigner.unassign(db, inc)
 
@@ -392,7 +392,7 @@ class TestUnassign:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger:
+        with patch("app.people.incident_assigner.event_logger") as mock_logger:
             mock_logger.log = AsyncMock()
             result = await assigner.unassign(db, inc)
 
@@ -412,11 +412,11 @@ class TestSendAssignmentNotification:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger:
+        with patch("app.people.incident_assigner.event_logger") as mock_logger:
             mock_logger.log = AsyncMock()
             # Patch inside _send_assignment_notification to raise
             with patch(
-                "app.services.incident_assigner.notification_service",
+                "app.people.incident_assigner.notification_service",
                 create=True,
             ) as mock_ns:
                 mock_ns.send_incident_notification = AsyncMock(side_effect=Exception("smtp error"))
@@ -450,7 +450,7 @@ class TestUnassignEngineerInternal:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger:
+        with patch("app.people.incident_assigner.event_logger") as mock_logger:
             mock_logger.log = AsyncMock()
             await assigner._unassign_engineer(db, inc)
 
@@ -467,7 +467,7 @@ class TestUnassignEngineerInternal:
 
         assigner = IncidentAssigner()
 
-        with patch("app.services.incident_assigner.event_logger") as mock_logger:
+        with patch("app.people.incident_assigner.event_logger") as mock_logger:
             mock_logger.log = AsyncMock()
             await assigner._unassign_engineer(db, inc)
 

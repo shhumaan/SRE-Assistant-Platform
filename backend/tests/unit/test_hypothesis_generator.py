@@ -14,8 +14,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app.core.perception.anomaly_detector import AnomalyDetection
-from app.core.reasoning.hypothesis_generator import (
+from app.common.llm_client import LLMResponse
+from app.detection.anomaly_detector import AnomalyDetection
+from app.diagnosis.hypothesis_generator import (
     Evidence,
     HypothesesResponse,
     HypothesesResponseLLM,
@@ -23,7 +24,6 @@ from app.core.reasoning.hypothesis_generator import (
     HypothesisItem,
     rank_hypotheses,
 )
-from app.services.llm_client import LLMResponse
 
 
 class TestHypothesisGenerator:

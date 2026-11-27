@@ -11,9 +11,9 @@ Senior Engineering Note:
 - Covers parameter building and resource targeting
 """
 
-from app.core.decision.action_selector import ActionSelector
-from app.core.reasoning.hypothesis_generator import HypothesisItem
-from app.models.action import ActionType, RiskLevel
+from app.decision.action_selector import ActionSelector
+from app.diagnosis.hypothesis_generator import HypothesisItem
+from app.execution.models.action import ActionType, RiskLevel
 
 
 class TestActionSelector:

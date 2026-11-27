@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from app.services.llm_client import (
+from app.common.llm_client import (
     AnthropicClient,
     LLMResponse,
     OpenAIClient,
@@ -18,7 +18,7 @@ class TestAnthropicClient:
 
     async def test_generate_text(self, mock_anthropic_response, monkeypatch):
         """Test text generation."""
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -32,7 +32,7 @@ class TestAnthropicClient:
 
     async def test_generate_structured_output(self, mock_anthropic_response):
         """Test structured output generation."""
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client:
             mock_instance = AsyncMock()
             mock_instance.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client.return_value = mock_instance
@@ -60,7 +60,7 @@ class TestAnthropicClient:
         """The Anthropic API rejects temperature/top_p/top_k, and the 2.x SDK does
         not accept them. They must never reach messages.create(). Effort is the
         cost lever and must always be sent."""
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -79,11 +79,11 @@ class TestAnthropicClient:
     async def test_refusal_raises_llm_refusal_error(self, mock_anthropic_response):
         """A refusal is an HTTP 200. It must become an explicit error and must not
         be read as an empty answer."""
-        from app.services.llm_client import LLMRefusalError
+        from app.common.llm_client import LLMRefusalError
 
         mock_anthropic_response.stop_reason = "refusal"
         mock_anthropic_response.stop_details = Mock(category="general_harms")
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -99,7 +99,7 @@ class TestAnthropicClient:
     async def test_max_tokens_stop_reason_is_reported(self, mock_anthropic_response):
         """A cut-off answer must be visible in the response and in the log."""
         mock_anthropic_response.stop_reason = "max_tokens"
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -107,7 +107,7 @@ class TestAnthropicClient:
             client = AnthropicClient(api_key="test-key")
             # Patch the logger directly. caplog depends on global logging state
             # that other tests change.
-            with patch('app.services.llm_client.logger') as mock_logger:
+            with patch('app.common.llm_client.logger') as mock_logger:
                 response = await client.generate(prompt="Test prompt", use_cache=False)
 
             assert response.stop_reason == "max_tokens"
@@ -119,7 +119,7 @@ class TestAnthropicClient:
         thinking_block = Mock(spec=["type", "thinking", "signature"])
         thinking_block.type = "thinking"
         mock_anthropic_response.content = [thinking_block, mock_anthropic_response.content[0]]
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -133,7 +133,7 @@ class TestAnthropicClient:
         """System prompt must be sent as a cache_control ephemeral block, so
         repeated calls (every incident) don't re-bill identical system-prompt
         tokens."""
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -150,8 +150,8 @@ class TestAnthropicClient:
         """Provider-agnostic cost fix: the schema block sent on every structured
         call (any provider) should drop redundant "title"/"additionalProperties"
         keys and use compact separators, not pretty-printed JSON."""
-        from app.services.llm_client import _append_schema_instructions
-        from app.core.reasoning.hypothesis_generator import HypothesesResponseLLM
+        from app.common.llm_client import _append_schema_instructions
+        from app.diagnosis.hypothesis_generator import HypothesesResponseLLM
 
         instructions = _append_schema_instructions(None, HypothesesResponseLLM)
         raw_schema = json.dumps(HypothesesResponseLLM.model_json_schema(), indent=2)
@@ -170,7 +170,7 @@ class TestAnthropicClient:
             hypotheses: list = []
             overall_assessment: str = ""
 
-        with patch('app.services.llm_client.AsyncAnthropic') as mock_client_class:
+        with patch('app.common.llm_client.AsyncAnthropic') as mock_client_class:
             mock_client = AsyncMock()
             mock_client.messages.create = AsyncMock(return_value=mock_anthropic_response)
             mock_client_class.return_value = mock_client
@@ -205,7 +205,7 @@ class TestOpenAIClient:
 
     async def test_generate_with_gpt(self, mock_openai_response):
         """Test GPT text generation."""
-        with patch('app.services.llm_client.AsyncOpenAI') as mock_client:
+        with patch('app.common.llm_client.AsyncOpenAI') as mock_client:
             mock_instance = AsyncMock()
             mock_instance.chat.completions.create = AsyncMock(return_value=mock_openai_response)
             mock_client.return_value = mock_instance
@@ -252,7 +252,7 @@ class TestLLMClientFactory:
         """Test factory returns Anthropic client."""
         from pydantic import SecretStr
 
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "anthropic")
         monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
 
@@ -263,7 +263,7 @@ class TestLLMClientFactory:
         """The default Claude model is Haiku 5.5, the cheapest current model."""
         from pydantic import SecretStr
 
-        from app.config import Settings, settings
+        from app.common.config import Settings, settings
         monkeypatch.setattr(settings, "llm_provider", "anthropic")
         monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
 
@@ -279,7 +279,7 @@ class TestLLMClientFactory:
         Anthropic provider that name must not reach the Anthropic API."""
         from pydantic import SecretStr
 
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "anthropic")
         monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
         monkeypatch.setattr(settings, "llm_model", "claude-haiku-5-5")
@@ -292,7 +292,7 @@ class TestLLMClientFactory:
         the provider to 'anthropic' must not send that name to Anthropic."""
         from pydantic import SecretStr
 
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "anthropic")
         monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
         monkeypatch.setattr(settings, "llm_model", "llama-3.3-70b-versatile")
@@ -304,7 +304,7 @@ class TestLLMClientFactory:
         """Test factory returns OpenAI client."""
         from pydantic import SecretStr
 
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "openai")
         monkeypatch.setattr(settings, "openai_api_key", SecretStr("test-key"))
 
@@ -315,7 +315,7 @@ class TestLLMClientFactory:
         """Test factory returns OpenRouter client."""
         from pydantic import SecretStr
 
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "openrouter")
         monkeypatch.setattr(settings, "openrouter_api_key", SecretStr("test-key"))
 
@@ -324,7 +324,7 @@ class TestLLMClientFactory:
 
     def test_raises_error_for_unknown_provider(self, monkeypatch):
         """Test error for unknown provider."""
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "unknown")
 
         with pytest.raises(ValueError, match="provider"):
@@ -334,7 +334,7 @@ class TestLLMClientFactory:
         """Test error when API key missing."""
         from pydantic import SecretStr
 
-        from app.config import settings
+        from app.common.config import settings
         monkeypatch.setattr(settings, "llm_provider", "anthropic")
         monkeypatch.setattr(settings, "anthropic_api_key", SecretStr(""))
 

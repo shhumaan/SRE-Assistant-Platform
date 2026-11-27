@@ -1,12 +1,12 @@
 """Unit tests for Kubernetes executors."""
 
-from app.core.execution.base import ExecutionStatus
-from app.core.execution.kubernetes import (
+from app.execution.base import ExecutionStatus
+from app.execution.kubernetes import (
     KubernetesPodRestartExecutor,
     KubernetesScaleExecutor,
     get_executor,
 )
-from app.models.action import ActionType
+from app.execution.models.action import ActionType
 
 
 class TestKubernetesPodRestartExecutor:

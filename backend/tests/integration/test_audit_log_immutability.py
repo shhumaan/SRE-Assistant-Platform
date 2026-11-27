@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.config import settings
+from app.common.config import settings
 
 
 async def _migrated_engine():

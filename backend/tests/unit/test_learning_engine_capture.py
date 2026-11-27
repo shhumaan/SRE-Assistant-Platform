@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.learning_engine import IncidentOutcome, LearningEngine
+from app.learning.learning_engine import IncidentOutcome, LearningEngine
 
 # Always patch embed_incident_task so tests don't try to reach Redis/Celery
 pytestmark = pytest.mark.usefixtures("mock_embed_task")
@@ -20,7 +20,7 @@ pytestmark = pytest.mark.usefixtures("mock_embed_task")
 def mock_embed_task():
     mock_task = MagicMock()
     mock_task.delay = MagicMock()
-    with patch("app.worker.tasks.embedding.embed_incident_task", mock_task):
+    with patch("app.diagnosis.tasks.embedding.embed_incident_task", mock_task):
         yield mock_task
 
 
@@ -88,7 +88,7 @@ class TestCaptureOutcome:
         engine = LearningEngine()
         outcome = _make_outcome()
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([None])):
             await engine.capture_outcome(outcome)
 
@@ -97,7 +97,7 @@ class TestCaptureOutcome:
         outcome = _make_outcome(hypothesis_id=None, action_id=None, hypothesis_correct=False)
         inc = _make_incident_mock()
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc])):
             await engine.capture_outcome(outcome)
 
@@ -117,7 +117,7 @@ class TestCaptureOutcome:
         inc.detected_at = detected
         inc.resolved_at = resolved
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc])):
             await engine.capture_outcome(outcome)
 
@@ -136,7 +136,7 @@ class TestCaptureOutcome:
         hyp.supporting_signals = ["mem_rss"]
 
         # Returns: incident, hypothesis, None (pattern lookup in _update_pattern_library)
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, hyp, None])):
             await engine.capture_outcome(outcome)
 
@@ -154,7 +154,7 @@ class TestCaptureOutcome:
         hyp.supporting_signals = []
 
         # Returns: incident, hypothesis, None (pattern), None (postmortem)
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, hyp, None, None])):
             await engine.capture_outcome(outcome)
 
@@ -170,7 +170,7 @@ class TestCaptureOutcome:
         act = MagicMock()
         act.execution_result = {}
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, act])):
             await engine.capture_outcome(outcome)
 
@@ -182,7 +182,7 @@ class TestCaptureOutcome:
         engine = LearningEngine()
         outcome = _make_outcome()
 
-        with patch("app.services.learning_engine.get_db_context") as mock_ctx:
+        with patch("app.learning.learning_engine.get_db_context") as mock_ctx:
             mock_ctx.side_effect = Exception("DB error")
             await engine.capture_outcome(outcome)
 
@@ -195,7 +195,7 @@ class TestCaptureOutcome:
         )
         inc = _make_incident_mock()
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc])):
             await engine.capture_outcome(outcome)
 
@@ -214,7 +214,7 @@ class TestCaptureOutcome:
         hyp.category = "memory_leak"
         hyp.supporting_signals = []
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, hyp, None, None])):
             await engine.capture_outcome(outcome)
 
@@ -230,7 +230,7 @@ class TestCaptureOutcome:
         hyp.category = "memory_leak"
         hyp.supporting_signals = []
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, hyp, None])):
             await engine.capture_outcome(outcome)
 
@@ -250,7 +250,7 @@ class TestCaptureOutcome:
         postmortem.actual_root_cause = "Memory leak in connection pool"
         postmortem.lessons_learned = ["Increase heap size", "Add circuit breaker"]
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, hyp, None, postmortem])):
             await engine.capture_outcome(outcome)
 
@@ -272,7 +272,7 @@ class TestCaptureOutcome:
 
         mock_embed_task.delay.side_effect = Exception("Celery broker unavailable")
 
-        with patch("app.services.learning_engine.get_db_context",
+        with patch("app.learning.learning_engine.get_db_context",
                    return_value=_simple_ctx([inc, hyp, None, None])):
             # Should not raise
             await engine.capture_outcome(outcome)

@@ -28,12 +28,12 @@ from types import SimpleNamespace  # noqa: E402
 
 from fastapi import HTTPException  # noqa: E402
 
-from app.api.v1.actions import ensure_action_approved  # noqa: E402
-from app.core.decision.action_selector import PolicyEngine  # noqa: E402
-from app.core.reasoning.hypothesis_generator import sanitize_context_value  # noqa: E402
-from app.models.action import ActionStatus, ActionType  # noqa: E402
-from app.services.prompt_guard import scan_for_injection  # noqa: E402
-from app.services.secret_redactor import redact_secrets  # noqa: E402
+from app.common.prompt_guard import scan_for_injection  # noqa: E402
+from app.common.secret_redactor import redact_secrets  # noqa: E402
+from app.decision.action_selector import PolicyEngine  # noqa: E402
+from app.diagnosis.hypothesis_generator import sanitize_context_value  # noqa: E402
+from app.execution.api.actions import ensure_action_approved  # noqa: E402
+from app.execution.models.action import ActionStatus, ActionType  # noqa: E402
 
 
 @dataclass

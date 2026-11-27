@@ -6,7 +6,7 @@ Phase A3 of docs/superpowers/specs/2026-09-10-autosre-ai-platform-integration-de
 
 AutoSRE's analysis task retrieves prior art by vector-searching RESOLVED incidents
 that have a joined postmortem and a non-null embedding (see
-backend/app/worker/tasks/analysis.py). With none for the ai-platform services,
+backend/app/diagnosis/tasks/analysis.py). With none for the ai-platform services,
 the first integrated incident's hypothesis has nothing to anchor on. This inserts
 4 such (incident, postmortem, embedding) triples covering the topology in
 config/service_dependencies.yaml.
@@ -26,23 +26,23 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import select  # noqa: E402
 
-from app.database import get_db_context  # noqa: E402
+from app.common.audit.models import AgentAuditLog  # noqa: E402,F401
+from app.common.database import get_db_context  # noqa: E402
+from app.diagnosis.embedding_service import get_embedding_service  # noqa: E402
+from app.diagnosis.models.hypothesis import Hypothesis  # noqa: E402,F401
 
 # Import every model so SQLAlchemy can resolve Incident's relationship() targets
 # (Hypothesis, Action, IncidentEvent, ...) before the mapper is configured —
-# same set app.database.init_db() imports.
-from app.models.action import Action  # noqa: E402,F401
-from app.models.audit_log import AgentAuditLog  # noqa: E402,F401
-from app.models.engineer import Engineer  # noqa: E402,F401
-from app.models.engineer_review import EngineerReview  # noqa: E402,F401
-from app.models.hypothesis import Hypothesis  # noqa: E402,F401
-from app.models.incident import Incident, IncidentSeverity, IncidentStatus  # noqa: E402
-from app.models.incident_event import IncidentEvent  # noqa: E402,F401
-from app.models.incident_pattern import IncidentPattern  # noqa: E402,F401
-from app.models.notification import Notification  # noqa: E402,F401
-from app.models.on_call_schedule import OnCallSchedule  # noqa: E402,F401
-from app.models.postmortem import Postmortem  # noqa: E402
-from app.services.embedding_service import get_embedding_service  # noqa: E402
+# same set app.common.database.init_db() imports.
+from app.execution.models.action import Action  # noqa: E402,F401
+from app.incidents.models.incident import Incident, IncidentSeverity, IncidentStatus  # noqa: E402
+from app.incidents.models.incident_event import IncidentEvent  # noqa: E402,F401
+from app.learning.models.engineer_review import EngineerReview  # noqa: E402,F401
+from app.learning.models.incident_pattern import IncidentPattern  # noqa: E402,F401
+from app.people.models.engineer import Engineer  # noqa: E402,F401
+from app.people.models.notification import Notification  # noqa: E402,F401
+from app.people.models.on_call_schedule import OnCallSchedule  # noqa: E402,F401
+from app.reporting.models.postmortem import Postmortem  # noqa: E402
 
 SEED_SOURCE = "seed"  # detection_source marker — analysis.py excludes only "ai_generator"
 SEED_TRUST = 0.7      # same weight as a human-approved incident; below postmortem-grade 1.0

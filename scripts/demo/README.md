@@ -256,5 +256,5 @@ await run_scenario_demo("memory_leak_gradual", show_details=True)
 ## Related Documentation
 
 - [Simulator Documentation](../../docs/simulator.md) - Complete API reference
-- [Quick Incident API](../../backend/app/api/v1/quick_incident.py) - Backend API
-- [Scenario Definitions](../../backend/app/core/simulation/scenario_definitions.py) - Scenario source code
+- [Quick Incident API](../../backend/app/incidents/api/quick_incident.py) - Backend API
+- [Scenario Definitions](../../backend/app/simulation/scenario_definitions.py) - Scenario source code

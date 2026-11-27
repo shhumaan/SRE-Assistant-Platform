@@ -1,9 +1,9 @@
 """When the LLM is skipped, the incident must still get an approvable action."""
 from datetime import UTC, datetime
 
-from app.models.action import ActionStatus, ActionType
-from app.models.incident import IncidentStatus
-from app.worker.tasks.analysis import _reuse_past_action
+from app.diagnosis.tasks.analysis import _reuse_past_action
+from app.execution.models.action import ActionStatus, ActionType
+from app.incidents.models.incident import IncidentStatus
 
 
 async def _resolved_with_action(incident_factory, action_factory, **action_kwargs):

@@ -1,5 +1,5 @@
 """
-Unit tests for app/services/notification_service.py
+Unit tests for app/people/notification_service.py
 
 Covers pure-logic helpers and send-path using mocked DB/SMTP/httpx.
 """
@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
-from app.models.notification import (
+from app.people.models.notification import (
     NotificationChannel,
     NotificationPriority,
     NotificationStatus,
@@ -29,8 +29,8 @@ def _make_service():
     mock_settings.notification_token_secret.get_secret_value.return_value = "test_secret_key"
     mock_settings.api_key.get_secret_value.return_value = "api_key_fallback"
 
-    with patch("app.services.notification_service.settings", mock_settings):
-        from app.services.notification_service import NotificationService
+    with patch("app.people.notification_service.settings", mock_settings):
+        from app.people.notification_service import NotificationService
         svc = NotificationService()
         # Also patch token_service to avoid needing real settings
         svc._token_service_patched = True
@@ -76,8 +76,8 @@ def _mock_incident():
 
 class TestGetSlaTarget:
     def test_critical_is_180s(self):
-        from app.services.notification_service import NotificationService
-        with patch("app.services.notification_service.settings", MagicMock(
+        from app.people.notification_service import NotificationService
+        with patch("app.people.notification_service.settings", MagicMock(
             smtp_enabled=False,
             smtp_password=MagicMock(get_secret_value=lambda: ""),
             smtp_host="", smtp_port=587, smtp_username="",
@@ -87,8 +87,8 @@ class TestGetSlaTarget:
         assert svc._get_sla_target(NotificationPriority.CRITICAL) == 180
 
     def test_high_is_300s(self):
-        from app.services.notification_service import NotificationService
-        with patch("app.services.notification_service.settings", MagicMock(
+        from app.people.notification_service import NotificationService
+        with patch("app.people.notification_service.settings", MagicMock(
             smtp_enabled=False,
             smtp_password=MagicMock(get_secret_value=lambda: ""),
             smtp_host="", smtp_port=587, smtp_username="",
@@ -98,8 +98,8 @@ class TestGetSlaTarget:
         assert svc._get_sla_target(NotificationPriority.HIGH) == 300
 
     def test_normal_is_600s(self):
-        from app.services.notification_service import NotificationService
-        with patch("app.services.notification_service.settings", MagicMock(
+        from app.people.notification_service import NotificationService
+        with patch("app.people.notification_service.settings", MagicMock(
             smtp_enabled=False,
             smtp_password=MagicMock(get_secret_value=lambda: ""),
             smtp_host="", smtp_port=587, smtp_username="",
@@ -109,8 +109,8 @@ class TestGetSlaTarget:
         assert svc._get_sla_target(NotificationPriority.NORMAL) == 600
 
     def test_low_is_1800s(self):
-        from app.services.notification_service import NotificationService
-        with patch("app.services.notification_service.settings", MagicMock(
+        from app.people.notification_service import NotificationService
+        with patch("app.people.notification_service.settings", MagicMock(
             smtp_enabled=False,
             smtp_password=MagicMock(get_secret_value=lambda: ""),
             smtp_host="", smtp_port=587, smtp_username="",
@@ -122,7 +122,7 @@ class TestGetSlaTarget:
 
 def _svc_with_mock_settings():
     """Helper to create a service with mocked settings."""
-    from app.services.notification_service import NotificationService
+    from app.people.notification_service import NotificationService
     mock_s = MagicMock()
     mock_s.smtp_enabled = False
     mock_s.smtp_password.get_secret_value.return_value = ""
@@ -133,7 +133,7 @@ def _svc_with_mock_settings():
     mock_s.smtp_use_tls = False
     mock_s.frontend_url = "http://localhost:3000"
     mock_s.slack_webhook_url = ""
-    with patch("app.services.notification_service.settings", mock_s):
+    with patch("app.people.notification_service.settings", mock_s):
         return NotificationService()
 
 
@@ -204,7 +204,7 @@ class TestSendEmail:
         eng = _mock_engineer()
         inc = _mock_incident()
 
-        with patch("app.services.notification_service.token_service") as mock_ts:
+        with patch("app.people.notification_service.token_service") as mock_ts:
             mock_ts.generate_admin_panel_url.return_value = ("http://url", datetime.now(timezone.utc))
             result = await svc._send_email(notif, eng, inc)
 
@@ -221,7 +221,7 @@ class TestSendEmail:
         eng = _mock_engineer()
         inc = _mock_incident()
 
-        with patch("app.services.notification_service.token_service") as mock_ts, \
+        with patch("app.people.notification_service.token_service") as mock_ts, \
              patch("smtplib.SMTP") as mock_smtp:
             mock_ts.generate_admin_panel_url.return_value = ("http://url", datetime.now(timezone.utc))
             mock_server = MagicMock()
@@ -238,7 +238,7 @@ class TestSendEmail:
         eng = _mock_engineer()
         inc = _mock_incident()
 
-        with patch("app.services.notification_service.token_service") as mock_ts:
+        with patch("app.people.notification_service.token_service") as mock_ts:
             mock_ts.generate_admin_panel_url.side_effect = Exception("token error")
             result = await svc._send_email(notif, eng, inc)
 
@@ -255,7 +255,7 @@ class TestSendEmail:
         eng = _mock_engineer()
         inc = _mock_incident()
 
-        with patch("app.services.notification_service.token_service") as mock_ts, \
+        with patch("app.people.notification_service.token_service") as mock_ts, \
              patch("smtplib.SMTP") as mock_smtp:
             mock_ts.generate_admin_panel_url.return_value = ("http://url", datetime.now(timezone.utc))
             mock_server = MagicMock()
@@ -276,8 +276,8 @@ class TestSendSlack:
         eng = _mock_engineer()
         inc = _mock_incident()
 
-        with patch("app.services.notification_service.settings") as mock_s, \
-             patch("app.services.notification_service.token_service") as mock_ts:
+        with patch("app.people.notification_service.settings") as mock_s, \
+             patch("app.people.notification_service.token_service") as mock_ts:
             mock_s.slack_webhook_url = ""
             mock_ts.generate_admin_panel_url.return_value = ("http://url", datetime.now(timezone.utc))
             result = await svc._send_slack(notif, eng, inc)
@@ -295,8 +295,8 @@ class TestSendSlack:
         mock_response.status_code = 200
         mock_response.raise_for_status.return_value = None
 
-        with patch("app.services.notification_service.settings") as mock_s, \
-             patch("app.services.notification_service.token_service") as mock_ts, \
+        with patch("app.people.notification_service.settings") as mock_s, \
+             patch("app.people.notification_service.token_service") as mock_ts, \
              patch("httpx.AsyncClient") as mock_client_cls:
             mock_s.slack_webhook_url = "https://hooks.slack.com/services/test"
             mock_ts.generate_admin_panel_url.return_value = ("http://url", datetime.now(timezone.utc))
@@ -315,8 +315,8 @@ class TestSendSlack:
         eng = _mock_engineer()
         inc = _mock_incident()
 
-        with patch("app.services.notification_service.settings") as mock_s, \
-             patch("app.services.notification_service.token_service") as mock_ts:
+        with patch("app.people.notification_service.settings") as mock_s, \
+             patch("app.people.notification_service.token_service") as mock_ts:
             mock_s.slack_webhook_url = "https://hooks.slack.com"
             mock_ts.generate_admin_panel_url.side_effect = Exception("token error")
             result = await svc._send_slack(notif, eng, inc)
@@ -421,5 +421,5 @@ class TestSendNotificationInternal:
 
 class TestGlobalNotificationServiceInstance:
     def test_global_instance_exists(self):
-        from app.services.notification_service import NotificationService, notification_service
+        from app.people.notification_service import NotificationService, notification_service
         assert isinstance(notification_service, NotificationService)

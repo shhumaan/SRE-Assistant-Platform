@@ -69,3 +69,50 @@ addopts = "--cov=app --cov-report=term-missing --cov-report=html"
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+# Module boundaries for the modular monolith (plan/REARCHITECTURE_PLAN.md, 3.1).
+# Run from backend/: lint-imports
+[tool.importlinter]
+root_package = "app"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "common is shared infrastructure and imports no domain module"
+type = "forbidden"
+source_modules = ["app.common"]
+forbidden_modules = [
+    "app.main",
+    "app.model_registry",
+    "app.incidents",
+    "app.ingestion",
+    "app.detection",
+    "app.diagnosis",
+    "app.decision",
+    "app.execution",
+    "app.verification",
+    "app.learning",
+    "app.people",
+    "app.reporting",
+    "app.simulation",
+    "app.scheduler",
+]
+
+[[tool.importlinter.contracts]]
+name = "only the composition roots import app.main"
+type = "forbidden"
+source_modules = [
+    "app.common",
+    "app.incidents",
+    "app.ingestion",
+    "app.detection",
+    "app.diagnosis",
+    "app.decision",
+    "app.execution",
+    "app.verification",
+    "app.learning",
+    "app.people",
+    "app.reporting",
+    "app.simulation",
+    "app.scheduler",
+]
+forbidden_modules = ["app.main"]

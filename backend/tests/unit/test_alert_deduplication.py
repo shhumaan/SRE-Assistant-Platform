@@ -1,11 +1,11 @@
 """
-Unit tests for app/core/perception/alert_deduplication.py
+Unit tests for app/ingestion/alert_deduplication.py
 
 Pure in-memory logic — no external deps needed.
 """
 from datetime import datetime, timedelta, timezone
 
-from app.core.perception.alert_deduplication import (
+from app.ingestion.alert_deduplication import (
     Alert,
     AlertDeduplicator,
     AlertSeverity,

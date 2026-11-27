@@ -23,20 +23,20 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import StaticPool
 
-from app.core.perception.anomaly_detector import AnomalyDetection
-from app.core.reasoning.hypothesis_generator import (
+from app.common.database import get_db
+from app.common.db_base import Base
+from app.common.llm_client import LLMResponse
+from app.detection.anomaly_detector import AnomalyDetection
+from app.diagnosis.hypothesis_generator import (
     Evidence,
     HypothesesResponse,
     HypothesisItem,
 )
-from app.database import get_db
+from app.diagnosis.models.hypothesis import Hypothesis
+from app.execution.models.action import Action, ActionStatus
+from app.incidents.models.incident import Incident, IncidentSeverity, IncidentStatus
+from app.ingestion.prometheus_client import MetricDataPoint, MetricResult
 from app.main import app
-from app.models import Base
-from app.models.action import Action, ActionStatus
-from app.models.hypothesis import Hypothesis
-from app.models.incident import Incident, IncidentSeverity, IncidentStatus
-from app.services.llm_client import LLMResponse
-from app.services.prometheus_client import MetricDataPoint, MetricResult
 
 # Configure pytest-asyncio
 pytest_plugins = ("pytest_asyncio",)
@@ -95,16 +95,16 @@ async def test_db(test_engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None
         autoflush=False,
     )
 
-    import app.database
-    original_maker = app.database.async_session_maker
-    app.database.async_session_maker = test_session_maker
+    import app.common.database
+    original_maker = app.common.database.async_session_maker
+    app.common.database.async_session_maker = test_session_maker
 
     try:
         async with test_session_maker() as session:
             yield session
             await session.rollback()
     finally:
-        app.database.async_session_maker = original_maker
+        app.common.database.async_session_maker = original_maker
 
 
 # ============================================================================
@@ -589,8 +589,8 @@ def reset_singletons():
     This fixture ensures clean state between tests.
     """
     # Import here to avoid circular imports
-    import app.services.llm_client as llm_module
-    import app.services.prometheus_client as prom_module
+    import app.common.llm_client as llm_module
+    import app.ingestion.prometheus_client as prom_module
 
     # Reset singleton caches if they exist
     if hasattr(llm_module, "_llm_client_instance"):

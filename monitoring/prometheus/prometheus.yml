@@ -9,7 +9,7 @@ rule_files:
   - "alerts/*.yml"
 
 # Push firing alerts to Alertmanager, which forwards them to AutoSRE's webhook
-# (see alertmanager.yml + backend/app/api/v1/webhooks.py). This is the
+# (see alertmanager.yml + backend/app/ingestion/api/webhooks.py). This is the
 # push-based detection path that bypasses AutoSRE's 15s Beat poll entirely.
 alerting:
   alertmanagers:

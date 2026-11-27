@@ -1,11 +1,11 @@
 """
-Unit tests for app/utils/deduplication.py
+Unit tests for app/incidents/deduplication.py
 
 Pure functions tested without DB; async DB functions use AsyncMock.
 """
 from unittest.mock import AsyncMock, MagicMock
 
-from app.utils.deduplication import (
+from app.incidents.deduplication import (
     SEVERITY_LOOKBACK_WINDOWS,
     calculate_token_similarity,
     create_or_update_incident,

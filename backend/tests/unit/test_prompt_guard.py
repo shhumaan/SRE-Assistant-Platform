@@ -1,10 +1,10 @@
 """
-Unit tests for app/services/prompt_guard.py
+Unit tests for app/common/prompt_guard.py
 
 Pure regex logic — no external dependencies.
 """
 
-from app.services.prompt_guard import scan_for_injection
+from app.common.prompt_guard import scan_for_injection
 
 
 class TestScanForInjectionCleanText:

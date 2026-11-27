@@ -1,13 +1,13 @@
 """
-Unit tests for app/services/event_logger.py
+Unit tests for app/incidents/event_logger.py
 
 Uses AsyncMock for DB sessions — no real DB needed.
 """
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
-from app.models.incident_event import IncidentEventType
-from app.services.event_logger import EventLogger, event_logger
+from app.incidents.event_logger import EventLogger, event_logger
+from app.incidents.models.incident_event import IncidentEventType
 
 INCIDENT_ID = uuid4()
 
@@ -35,7 +35,7 @@ class TestEventLoggerLog:
             event_type=IncidentEventType.DETECTED,
             description="Incident detected",
         )
-        from app.models.incident_event import IncidentEvent
+        from app.incidents.models.incident_event import IncidentEvent
         assert isinstance(event, IncidentEvent)
 
     async def test_log_actor_defaults_to_system(self):

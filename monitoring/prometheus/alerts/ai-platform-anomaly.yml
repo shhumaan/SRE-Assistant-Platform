@@ -8,7 +8,7 @@ groups:
       # every 15s instead of waiting for AutoSRE to ask. Generic across all
       # ai-platform services via `by (service)` grouping rather than one
       # rule per service. See labs/integration/README.md and
-      # backend/app/api/v1/webhooks.py for the receiving end.
+      # backend/app/ingestion/api/webhooks.py for the receiving end.
       #
       # Baseline = avg/stddev of a 10m window ending 1m ago (`offset 1m` on
       # the subquery), NOT the trailing 10m up to now. Mirrors AutoSRE's own

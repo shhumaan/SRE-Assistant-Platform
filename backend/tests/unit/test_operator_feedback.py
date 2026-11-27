@@ -1,13 +1,13 @@
 """
-Unit tests for app/services/operator_feedback.py
+Unit tests for app/learning/operator_feedback.py
 
 Uses tmp_path for all file I/O. Covers record/load/analysis/reporting.
 """
 import json
 from datetime import datetime, timezone
 
-from app.models.action import ActionType
-from app.services.operator_feedback import (
+from app.execution.models.action import ActionType
+from app.learning.operator_feedback import (
     FeedbackType,
     OperatorFeedback,
     OperatorFeedbackCollector,
@@ -372,7 +372,7 @@ class TestExportForAnalysis:
 
 class TestGetOperatorFeedbackCollector:
     def test_returns_instance(self, tmp_path, monkeypatch):
-        import app.services.operator_feedback as mod
+        import app.learning.operator_feedback as mod
         monkeypatch.setattr(mod, "_operator_feedback_collector", None)
         # Patch __init__ to use tmp dir
         def patched_init(self, storage_path="data/operator_feedback.jsonl"):
@@ -384,7 +384,7 @@ class TestGetOperatorFeedbackCollector:
         assert isinstance(result, OperatorFeedbackCollector)
 
     def test_singleton_behavior(self, tmp_path, monkeypatch):
-        import app.services.operator_feedback as mod
+        import app.learning.operator_feedback as mod
         storage = tmp_path / "feedback.jsonl"
         collector = OperatorFeedbackCollector(storage_path=str(storage))
         monkeypatch.setattr(mod, "_operator_feedback_collector", collector)

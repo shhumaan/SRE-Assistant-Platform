@@ -146,7 +146,7 @@ inside `async with`, before `_check_service`'s own try/except, swallowed
 silently by `asyncio.gather(..., return_exceptions=True)`. Net effect: the
 last service in `AUTOSRE_MONITORED_SERVICES` (`verifier`) got checked exactly
 once, ever, with zero error trace. Fixed in
-`backend/app/worker/async_run.py` by resetting the `AnomalyMonitor`
+`backend/app/common/async_run.py` by resetting the `AnomalyMonitor`
 singleton per task, same pattern already used there for the Prometheus/Redis
 clients. `verifier` now gets checked and incidents on every cycle.
 

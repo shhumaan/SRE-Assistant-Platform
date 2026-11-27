@@ -4,8 +4,8 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from app.services.prometheus_client import MetricDataPoint, MetricResult, PrometheusClient
-from app.config import settings
+from app.common.config import settings
+from app.ingestion.prometheus_client import MetricDataPoint, MetricResult, PrometheusClient
 
 
 class TestPrometheusClient:

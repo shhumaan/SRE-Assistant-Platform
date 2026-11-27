@@ -4,7 +4,7 @@ Alembic environment configuration for async SQLAlchemy.
 Senior Engineering Note:
 - Configured for async SQLAlchemy with asyncpg
 - Imports all models for autogenerate support
-- Database URL from app.config.settings
+- Database URL from app.common.config.settings
 """
 import asyncio
 from logging.config import fileConfig
@@ -14,24 +14,24 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
+from app.common.audit.models import AgentAuditLog  # noqa: F401
+from app.common.auth.models import User  # noqa: F401
 
 # Import app configuration
-from app.config import settings
+from app.common.config import settings
 
 # Import models for autogenerate
-from app.models import Base
-from app.models.incident import Incident  # noqa: F401
-from app.models.hypothesis import Hypothesis  # noqa: F401
-from app.models.action import Action  # noqa: F401
-from app.models.engineer import Engineer  # noqa: F401
-from app.models.engineer_review import EngineerReview  # noqa: F401
-from app.models.incident_pattern import IncidentPattern  # noqa: F401
-from app.models.audit_log import AgentAuditLog  # noqa: F401
-from app.models.incident_event import IncidentEvent  # noqa: F401
-from app.models.notification import Notification  # noqa: F401
-from app.models.on_call_schedule import OnCallSchedule  # noqa: F401
-from app.models.postmortem import Postmortem  # noqa: F401
-from app.models.user import User  # noqa: F401
+from app.common.db_base import Base
+from app.diagnosis.models.hypothesis import Hypothesis  # noqa: F401
+from app.execution.models.action import Action  # noqa: F401
+from app.incidents.models.incident import Incident  # noqa: F401
+from app.incidents.models.incident_event import IncidentEvent  # noqa: F401
+from app.learning.models.engineer_review import EngineerReview  # noqa: F401
+from app.learning.models.incident_pattern import IncidentPattern  # noqa: F401
+from app.people.models.engineer import Engineer  # noqa: F401
+from app.people.models.notification import Notification  # noqa: F401
+from app.people.models.on_call_schedule import OnCallSchedule  # noqa: F401
+from app.reporting.models.postmortem import Postmortem  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,5 +1,5 @@
 """
-Unit tests for app/services/learning_engine.py
+Unit tests for app/learning/learning_engine.py
 
 Focuses on pure-logic methods: PatternSignature, L1 cache, seed fallbacks,
 and the _update_pattern_library logic using mocked DB sessions.
@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.services.learning_engine import (
+from app.learning.learning_engine import (
     _SEED_PATTERNS,
     IncidentOutcome,
     LearningEngine,
@@ -111,7 +111,7 @@ class TestGetPatternL1Cache:
     async def test_cache_miss_tries_db(self):
         engine = LearningEngine()
         # DB lookup fails gracefully
-        with patch("app.services.learning_engine.get_db_context") as mock_ctx:
+        with patch("app.learning.learning_engine.get_db_context") as mock_ctx:
             mock_ctx.side_effect = Exception("DB unavailable")
             result = await engine.get_pattern("unknown-svc", "unknown-cat")
         assert result is None
@@ -137,7 +137,7 @@ class TestGetPatternL1Cache:
             db.execute = AsyncMock(return_value=mock_result)
             yield db
 
-        with patch("app.services.learning_engine.get_db_context", return_value=_mock_ctx()):
+        with patch("app.learning.learning_engine.get_db_context", return_value=_mock_ctx()):
             result = await engine.get_pattern("svc-x", "cat-y")
         assert result is None
 
@@ -160,7 +160,7 @@ class TestGetConfidenceAdjustment:
     async def test_seed_fallback_when_no_real_pattern(self):
         engine = LearningEngine()
         # No in-memory pattern, DB will fail → seed fallback
-        with patch("app.services.learning_engine.get_db_context") as mock_ctx:
+        with patch("app.learning.learning_engine.get_db_context") as mock_ctx:
             mock_ctx.side_effect = Exception("no DB")
             adj = await engine.get_confidence_adjustment("unknown-svc", "memory_leak")
         # memory_leak has a seed with positive confidence_adjustment
@@ -168,7 +168,7 @@ class TestGetConfidenceAdjustment:
 
     async def test_zero_when_no_pattern_no_seed(self):
         engine = LearningEngine()
-        with patch("app.services.learning_engine.get_db_context") as mock_ctx:
+        with patch("app.learning.learning_engine.get_db_context") as mock_ctx:
             mock_ctx.side_effect = Exception("no DB")
             adj = await engine.get_confidence_adjustment("svc", "totally_unknown_category")
         assert adj == 0.0

@@ -1,16 +1,16 @@
 """
-Unit tests for app/services/runbook_registry.py
+Unit tests for app/decision/runbook_registry.py
 
 Tests the registry with programmatic population to avoid filesystem config deps.
 """
 import yaml
 
-from app.models.action import ActionType, RiskLevel
-from app.services.runbook_registry import (
+from app.decision.runbook_registry import (
     Runbook,
     RunbookAction,
     RunbookRegistry,
 )
+from app.execution.models.action import ActionType, RiskLevel
 
 
 def _make_runbook_action(
@@ -284,7 +284,7 @@ class TestRunbookRegistryFindDefaultConfig:
 
 class TestGetRunbookRegistry:
     def test_returns_instance(self, monkeypatch):
-        import app.services.runbook_registry as mod
+        import app.decision.runbook_registry as mod
         monkeypatch.setattr(mod, "_runbook_registry", None)
         # We need to point to a non-existent path to trigger example creation
         # but avoid writing to cwd in tests. Patch _load_runbooks to do nothing.
@@ -293,7 +293,7 @@ class TestGetRunbookRegistry:
         assert isinstance(result, RunbookRegistry)
 
     def test_singleton_returned(self, monkeypatch):
-        import app.services.runbook_registry as mod
+        import app.decision.runbook_registry as mod
         registry = RunbookRegistry.__new__(RunbookRegistry)
         registry.config_path = "dummy"
         registry.runbooks = {}

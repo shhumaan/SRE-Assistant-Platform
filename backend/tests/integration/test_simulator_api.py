@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from httpx import AsyncClient
 
-from app.core.simulation.scenario_definitions import SCENARIO_REGISTRY
+from app.simulation.scenario_definitions import SCENARIO_REGISTRY
 
 
 @pytest.mark.asyncio
@@ -116,8 +116,8 @@ class TestSimulatorAPI:
         assert response.status_code == 404
         assert "not found" in response.json()["detail"].lower()
 
-    @patch("app.core.simulation.metric_injector.httpx.AsyncClient")
-    @patch("app.services.llm_client.get_llm_client")
+    @patch("app.simulation.metric_injector.httpx.AsyncClient")
+    @patch("app.common.llm_client.get_llm_client")
     async def test_start_simulation_success(
         self,
         mock_get_llm_client,
@@ -134,8 +134,8 @@ class TestSimulatorAPI:
         mock_http_client.return_value = mock_client_instance
 
         # Mock LLM client for hypothesis generation
-        from app.core.reasoning.hypothesis_generator import HypothesesResponse, HypothesisItem
-        from app.services.llm_client import LLMResponse
+        from app.common.llm_client import LLMResponse
+        from app.diagnosis.hypothesis_generator import HypothesesResponse, HypothesisItem
 
         mock_llm = AsyncMock()
         mock_get_llm_client.return_value = mock_llm
@@ -209,7 +209,7 @@ class TestSimulatorAPI:
         assert response.status_code == 404
         assert "not found" in response.json()["detail"].lower()
 
-    @patch("app.core.simulation.metric_injector.httpx.AsyncClient")
+    @patch("app.simulation.metric_injector.httpx.AsyncClient")
     async def test_start_simulation_without_mock_service(
         self,
         mock_http_client,
@@ -222,9 +222,9 @@ class TestSimulatorAPI:
         mock_http_client.return_value = mock_client_instance
 
         # Mock LLM for analysis
-        with patch("app.services.llm_client.get_llm_client") as mock_get_llm:
-            from app.core.reasoning.hypothesis_generator import HypothesesResponse, HypothesisItem
-            from app.services.llm_client import LLMResponse
+        with patch("app.common.llm_client.get_llm_client") as mock_get_llm:
+            from app.common.llm_client import LLMResponse
+            from app.diagnosis.hypothesis_generator import HypothesesResponse, HypothesisItem
 
             mock_llm = AsyncMock()
             mock_get_llm.return_value = mock_llm
@@ -272,8 +272,8 @@ class TestSimulatorAPI:
     async def test_get_simulation_status(self, api_client: AsyncClient):
         """Test getting simulation status."""
         # First start a simulation
-        with patch("app.core.simulation.metric_injector.httpx.AsyncClient") as mock_http:
-            with patch("app.services.llm_client.get_llm_client") as mock_llm_client:
+        with patch("app.simulation.metric_injector.httpx.AsyncClient") as mock_http:
+            with patch("app.common.llm_client.get_llm_client") as mock_llm_client:
                 # Setup mocks
                 mock_client = AsyncMock()
                 mock_response = MagicMock()
@@ -282,11 +282,11 @@ class TestSimulatorAPI:
                 mock_client.post.return_value = mock_response
                 mock_http.return_value = mock_client
 
-                from app.core.reasoning.hypothesis_generator import (
+                from app.common.llm_client import LLMResponse
+                from app.diagnosis.hypothesis_generator import (
                     HypothesesResponse,
                     HypothesisItem,
                 )
-                from app.services.llm_client import LLMResponse
 
                 mock_llm = AsyncMock()
                 mock_llm_client.return_value = mock_llm
@@ -335,7 +335,7 @@ class TestSimulatorAPI:
 
         assert response.status_code == 404
 
-    @patch("app.core.simulation.metric_injector.httpx.AsyncClient")
+    @patch("app.simulation.metric_injector.httpx.AsyncClient")
     async def test_stop_simulation(self, mock_http_client, api_client: AsyncClient):
         """Test stopping a running simulation."""
         # Mock metric injector
@@ -346,9 +346,9 @@ class TestSimulatorAPI:
         mock_client.post.return_value = mock_response
         mock_http_client.return_value = mock_client
 
-        with patch("app.services.llm_client.get_llm_client") as mock_llm_client:
-            from app.core.reasoning.hypothesis_generator import HypothesesResponse, HypothesisItem
-            from app.services.llm_client import LLMResponse
+        with patch("app.common.llm_client.get_llm_client") as mock_llm_client:
+            from app.common.llm_client import LLMResponse
+            from app.diagnosis.hypothesis_generator import HypothesesResponse, HypothesisItem
 
             mock_llm = AsyncMock()
             mock_llm_client.return_value = mock_llm
