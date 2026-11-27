@@ -237,7 +237,9 @@ async def execute_action(
         # This is what makes the system a *learning* agent rather than a stateless
         # LLM wrapper — the outcome of every execution is recorded and used to
         # adjust hypothesis confidence for future similar incidents.
-        if incident and success:
+        # A dry run changes no real system, so it proves nothing about whether the
+        # hypothesis was right. Recording it would teach the engine false successes.
+        if incident and success and not is_dry_run:
             try:
                 top_hypothesis_stmt = (
                     select(Hypothesis)

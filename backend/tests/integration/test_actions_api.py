@@ -1,4 +1,5 @@
 """Integration tests for Actions API endpoints."""
+from unittest.mock import AsyncMock, MagicMock, patch
 
 
 class TestActionsAPI:
@@ -71,3 +72,14 @@ class TestActionsAPI:
         """Test 404 for invalid action ID."""
         response = await api_client.get("/api/v1/actions/00000000-0000-0000-0000-000000000000")
         assert response.status_code == 404
+
+    async def test_dry_run_does_not_teach_the_learning_engine(self, api_client, approved_action):
+        """A dry run changes no real system, so it must not count as a correct diagnosis."""
+        engine = MagicMock()
+        engine.capture_outcome = AsyncMock()
+        with patch("app.api.v1.actions.get_learning_engine", return_value=engine):
+            response = await api_client.post(f"/api/v1/actions/{approved_action.id}/execute")
+
+        assert response.status_code == 200
+        assert approved_action.execution_mode == "dry_run"
+        engine.capture_outcome.assert_not_called()
